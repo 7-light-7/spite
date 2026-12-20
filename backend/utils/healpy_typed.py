@@ -23,9 +23,3 @@ def pix2ang(nside: int, pixel: int) -> tuple[float, float]:
 def ang2vec(ra: float | list[float], dec: float | list[float]) -> NDArray[np.float64]:
     """Unit vector(s) for RA/Dec in degrees"""
     return hp.ang2vec(ra, dec, lonlat=True)  # pyright: ignore[reportUnknownMemberType]
-
-
-def query_disc(nside: int, vec: NDArray[np.float64], radius: float) -> list[int]:
-    """Nested pixels overlapping a disc; radius in radians"""
-    pixels = cast(NDArray[np.int64], hp.query_disc(nside, vec, radius, inclusive=True, nest=True))  # pyright: ignore[reportUnknownMemberType]
-    return cast(list[int], pixels.tolist())

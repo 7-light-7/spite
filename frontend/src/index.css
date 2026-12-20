@@ -102,22 +102,21 @@ canvas {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-strong);
-  cursor: pointer;
   user-select: none;
 }
 
 .title {
   left: 1.5rem;
+  color: var(--ink);
+  font-weight: inherit;
 }
 
 .elsewhere {
   right: 1.5rem;
   color: var(--text);
+  cursor: pointer;
 }
 
-.title:hover,
-.title[aria-pressed='true'],
 .elsewhere:hover {
   color: var(--ink);
 }
@@ -127,9 +126,6 @@ canvas {
   cursor: wait;
 }
 
-.title[aria-pressed='true']::after {
-  content: ' •';
-}
 
 .status {
   top: 3.5rem;

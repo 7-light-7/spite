@@ -5,6 +5,7 @@ from logging import Logger
 
 from fastapi.applications import FastAPI
 from routes.routes import router
+from services.stars_service import load_catalog
 
 logger: Logger = logging.getLogger()
 
@@ -51,6 +52,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:  # pyright: ignore[rep
     # ignoring the unused param bc we aren't doing anything to app
     # in life span yet
     print(STARTUP_LOGO)
+    # Fail at startup, not on the first request, if the catalog is missing or broken
+    _ = load_catalog()
     logger.info("Startup complete")
     yield
 
