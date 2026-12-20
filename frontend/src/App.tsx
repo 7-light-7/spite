@@ -32,8 +32,8 @@ interface View {
   stars: PlacedStar[]
 }
 
-// A tile's diamond is ~42 degrees across; it's fitted to 92% of the short screen edge.
-// Everything else is drawn at that same scale, so wide mode is more sky, not a zoom.
+// The scale is fixed: ~42 degrees of sky (one tile's width) across 92% of the short screen edge.
+// A bigger screen shows more sky around the same centre, not a zoomed one.
 const FIELD_HALF_SPAN = 2 * Math.tan(((42 / 2) * Math.PI) / 360) // stereographic units
 const FIELD_FILL = 0.92
 const BRIGHTEST_MAG = 2
@@ -240,26 +240,20 @@ function ViewInfo({ view, now }: { view: View; now: Date }) {
 
 export default function App() {
   const now = useNow()
-  const [wide, setWide] = useState(() => window.location.hash !== '#diamond')
-  const [radius, setRadius] = useState<number | null>(null) // null: the tile's own diamond
+  // Degrees of sky around the centre that this screen needs
+  const [radius, setRadius] = useState(() => radiusToCover(window.innerWidth, window.innerHeight))
   const [view, setView] = useState<View | null>(null)
   // What's loading decides where the indicator shows: under the title, or on the button that was clicked
   const [loading, setLoading] = useState<'none' | 'sky' | 'elsewhere'>('sky')
   const [error, setError] = useState<string | null>(null)
   const latestRequest = useRef(0)
 
-  // Wide mode asks for whatever radius this screen needs; refetch if it grows on resize
+  // Refetch if the screen grows past what's been fetched
   useEffect(() => {
-    window.location.hash = wide ? '' : 'diamond'
-    if (!wide) {
-      setRadius(null)
-      return
-    }
-    const update = () => setRadius((r) => Math.max(r ?? 0, radiusToCover(window.innerWidth, window.innerHeight)))
-    update()
+    const update = () => setRadius((r) => Math.max(r, radiusToCover(window.innerWidth, window.innerHeight)))
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
-  }, [wide])
+  }, [])
 
   // The current view stays up until the new one has fully arrived; late responses are dropped
   const load = (path: string, kind: 'sky' | 'elsewhere') => {
@@ -283,7 +277,7 @@ export default function App() {
       })
   }
 
-  const radiusQuery = radius === null ? '' : `&radius=${radius}`
+  const radiusQuery = `&radius=${radius}`
 
   // Refetch the current tile whenever the radius changes (and once on mount)
   const pixel = view?.pixel ?? 0
@@ -296,15 +290,7 @@ export default function App() {
 
   return (
     <>
-      <button
-        type="button"
-        className="title"
-        aria-pressed={wide}
-        title={wide ? 'Show just the tile' : 'Fill the screen'}
-        onClick={() => setWide((w) => !w)}
-      >
-        spite
-      </button>
+      <h1 className="title">spite</h1>
       <button type="button" className="elsewhere" disabled={loading !== 'none'} onClick={goElsewhere}>
         {loading === 'elsewhere' ? 'loading…' : 'go somewhere else'}
       </button>
