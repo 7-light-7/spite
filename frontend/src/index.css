@@ -80,15 +80,30 @@ body,
   overflow: hidden;
 }
 
+/* The stars (WebGL) with the labels and satellites (2D) laid over them */
 canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
+}
+
+.stars {
+  cursor: grab;
+  touch-action: none; /* dragging and pinching move the sky, not the page */
+}
+
+.overlay {
+  pointer-events: none;
 }
 
 .title,
 .elsewhere,
 .clock,
 .view,
-.status {
+.status,
+.credits {
   position: fixed;
   margin: 0;
   font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
@@ -99,10 +114,22 @@ canvas {
 .title,
 .elsewhere {
   top: 1.25rem;
-  padding: 0;
-  border: 0;
-  background: none;
   user-select: none;
+}
+
+/* Every piece of text over the sky sits on a plate of the background colour, mostly opaque,
+   so a bright star or a passing satellite behind it can't make it unreadable.
+   The negative margin cancels the padding, leaving the text where it was. */
+.title,
+.elsewhere,
+.clock,
+.view,
+.status,
+.credits {
+  padding: 0.35rem 0.6rem;
+  margin: -0.35rem -0.6rem;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 35%, transparent);
 }
 
 .title {
@@ -126,7 +153,6 @@ canvas {
   cursor: wait;
 }
 
-
 .status {
   top: 3.5rem;
   left: 1.5rem;
@@ -147,4 +173,83 @@ canvas {
   left: 1.5rem;
   font-size: 0.85rem;
   line-height: 1.5;
+}
+
+/* Sits above the clock: a word until opened, then the list of sources */
+.credits {
+  right: 1.5rem;
+  bottom: 3.9rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.credits[open] {
+  color: var(--text);
+}
+
+.credits summary {
+  cursor: pointer;
+  list-style: none; /* no disclosure triangle; the brackets do that job */
+  text-align: right;
+  user-select: none;
+}
+
+.credits summary::-webkit-details-marker {
+  display: none;
+}
+
+.credits summary::before {
+  content: '[+] ';
+}
+
+.credits[open] summary::before {
+  content: '[-] ';
+}
+
+.credits summary:hover {
+  color: var(--ink);
+}
+
+.credits ul {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits a {
+  color: var(--text-strong);
+}
+
+/* Things that leave fade out; App.tsx's FADE_MS waits for this */
+.view,
+.status {
+  transition:
+    opacity 800ms ease,
+    visibility 800ms;
+}
+
+.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.farewell {
+  animation: arrive 400ms ease;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .status {
+    transition: none;
+  }
+  .farewell {
+    animation: none;
+  }
 }

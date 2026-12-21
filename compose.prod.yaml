@@ -1,0 +1,67 @@
+# The site on a server on the internet: the same two containers as compose.yaml, with
+# Caddy in front for HTTPS (it gets and renews the certificate by itself).
+#
+#   SITE_DOMAIN=example.org GEOCODER_USER_AGENT="example.org/1.0 (+https://example.org)" \
+#     docker compose -f compose.prod.yaml up -d --build
+#
+# Needs: the domain's DNS pointing at this machine, and ports 80 and 443 open.
+# Only Caddy is reachable from outside; nginx and the backend have no published ports.
+x-hardened: &hardened
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" } # logs cannot fill the disk
+
+services:
+  backend:
+    <<: *hardened
+    build: ./backend
+    read_only: true # the app writes to its cache volume and nowhere else
+    tmpfs:
+      - /tmp
+    environment:
+      # Nominatim's usage policy asks each application to say who it is
+      GEOCODER_USER_AGENT: ${GEOCODER_USER_AGENT:?set GEOCODER_USER_AGENT to identify this site to the geocoder}
+    volumes:
+      - backend-cache:/app/cache
+
+  frontend:
+    <<: *hardened
+    build: ./frontend
+    environment:
+      TRUSTED_PROXY: 172.30.0.0/24 # this stack's own network, below: only Caddy can be the proxy
+    depends_on:
+      - backend
+
+  caddy:
+    <<: *hardened
+    image: caddy:2-alpine
+    cap_add:
+      - NET_BIND_SERVICE # ports 80 and 443
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN to the domain this server answers for}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates; losing these means asking for new ones
+      - caddy-config:/config
+    depends_on:
+      - frontend
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  backend-cache:
+  caddy-data:
+  caddy-config:
