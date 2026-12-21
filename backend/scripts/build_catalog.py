@@ -1,12 +1,14 @@
 """Rebuild data/gaia_dr4.csv.gz from the ESA Gaia archive.
 
 Run from backend/:  ../.venv/bin/python scripts/build_catalog.py [mag_limit]
+                or:  ../.venv/bin/python scripts/build_catalog.py --refill
+                     (keeps the stars in the file; only fills in missing distances)
 
 The result is committed, so the site never depends on the archive being up;
 this script is only for regenerating it (say, with a deeper magnitude limit).
 Gaia DR4 is a fixed release: the same queries always return the same stars.
 
-Three things are merged:
+Four things are merged:
 
 - every gaia_source star brighter than the magnitude limit;
 - Gaia's bright-star table: the handful of stars too bright for the normal
@@ -14,7 +16,10 @@ Three things are merged:
   magnitudes, so those come from the IAU list below;
 - names from the IAU Catalog of Star Names (data/IAU-CSN.txt), joined on
   Hipparcos id. DR4 has no Hipparcos cross-match of its own, so ids come by
-  way of its DR3 neighbourhood table and DR3's cross-match.
+  way of its DR3 neighbourhood table and DR3's cross-match;
+- parallaxes and colours from Hipparcos (the 2007 reduction) for stars Gaia
+  gives none. Those are mostly the bright ones: without this Sirius, Arcturus
+  and Rigel would have no distance, and nothing could fly to them.
 """
 
 import csv
@@ -156,7 +161,55 @@ def bright_rows(names: list[Named]) -> tuple[list[list[str]], set[str]]:
     return list(rows.values()), replaced
 
 
+HIPPARCOS_QUERY: str = "SELECT hip, plx, b_v FROM public.hipparcos_newreduction"
+HEADER: list[str] = ["ra", "dec", "mag", "plx", "bp_rp", "hip", "name", "bright"]
+PLX, COLOUR, HIP = HEADER.index("plx"), HEADER.index("bp_rp"), HEADER.index("hip")
+
+
+def fill_parallaxes(rows: list[list[str]]) -> int:
+    """Give Hipparcos's parallax, and its colour, to every row that has a Hipparcos id
+    but lacks one of its own; returns how many parallaxes were filled"""
+    measured: dict[str, dict[str, str]] = {row["hip"]: row for row in query(HIPPARCOS_QUERY)}
+    filled: int = 0
+    for row in rows:
+        star: dict[str, str] | None = measured.get(row[HIP])
+        if star is None:
+            continue
+        if not row[PLX] and star["plx"] and float(star["plx"]) > 0:
+            row[PLX] = f"{float(star['plx']):g}"
+            filled += 1
+        if not row[COLOUR] and star["b_v"]:
+            # Hipparcos measured B-V; Gaia's BP-RP runs about a quarter wider. Close enough
+            # to tell a red giant from a blue one, which is all the colour is used for.
+            row[COLOUR] = f"{1.25 * float(star['b_v']) + 0.02:.3f}"
+    return filled
+
+
+def write(rows: list[list[str]]) -> None:
+    tmp: Path = OUTPUT.with_suffix(".tmp")
+    # mtime=0 keeps the bytes identical between runs, so git sees no change
+    with gzip.GzipFile(tmp, "wb", mtime=0) as raw, io.TextIOWrapper(raw, newline="", encoding="utf-8") as out:
+        writer = csv.writer(out, lineterminator="\n")
+        writer.writerow(HEADER)
+        writer.writerows(rows)
+    _ = tmp.replace(OUTPUT)
+
+
+def refill() -> None:
+    """Fill missing parallaxes in the file as it stands, without asking the archive for the stars again"""
+    with gzip.open(OUTPUT, "rt", newline="", encoding="utf-8") as file:
+        reader = csv.reader(file)
+        if next(reader) != HEADER:
+            raise SystemExit(f"{OUTPUT} does not have the columns this script writes")
+        rows: list[list[str]] = list(reader)
+    filled: int = fill_parallaxes(rows)
+    write(rows)
+    print(f"{filled:,} parallaxes filled in from Hipparcos; {sum(1 for r in rows if r[PLX]):,} of {len(rows):,} now have one")
+
+
 def main() -> None:
+    if sys.argv[1:] == ["--refill"]:
+        return refill()
     mag_limit: float = float(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_MAG_LIMIT
     names: list[Named] = read_names()
     name_of: dict[str, str] = {str(n.hip): n.name for n in names if n.hip}
@@ -176,18 +229,12 @@ def main() -> None:
         rows.append([star["ra"], star["dec"], star["mag"], star["plx"], star["bp_rp"], hip, name_of.get(hip, ""), ""])
     # Brightest first, so every response the backend streams is brightest first too
     rows.sort(key=lambda row: float(row[2]))
-
-    tmp: Path = OUTPUT.with_suffix(".tmp")
-    # mtime=0 keeps the bytes identical between runs, so git sees no change
-    with gzip.GzipFile(tmp, "wb", mtime=0) as raw, io.TextIOWrapper(raw, newline="", encoding="utf-8") as out:
-        writer = csv.writer(out, lineterminator="\n")
-        writer.writerow(["ra", "dec", "mag", "plx", "bp_rp", "hip", "name", "bright"])
-        writer.writerows(rows)
-    _ = tmp.replace(OUTPUT)
+    filled: int = fill_parallaxes(rows)
+    write(rows)
     print(
         f"{len(rows):,} stars brighter than G={mag_limit:g} -> {OUTPUT}\n"
         + f"  {len(bright)} from the bright-star table, {sum(1 for r in rows if r[5]):,} with a Hipparcos id, "
-        + f"{sum(1 for r in rows if r[6])} named, {sum(1 for r in rows if r[3]):,} with a parallax"
+        + f"{sum(1 for r in rows if r[6])} named, {sum(1 for r in rows if r[3]):,} with a parallax ({filled:,} of them from Hipparcos)"
     )
 
 
