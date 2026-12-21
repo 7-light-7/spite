@@ -80,8 +80,22 @@ body,
   overflow: hidden;
 }
 
+/* The stars (WebGL) with the labels and satellites (2D) laid over them */
 canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
+}
+
+.stars {
+  cursor: grab;
+  touch-action: none; /* dragging and pinching move the sky, not the page */
+}
+
+.overlay {
+  pointer-events: none;
 }
 
 .title,
@@ -137,7 +151,6 @@ canvas {
   cursor: wait;
 }
 
-
 .status {
   top: 3.5rem;
   left: 1.5rem;
@@ -158,4 +171,37 @@ canvas {
   left: 1.5rem;
   font-size: 0.85rem;
   line-height: 1.5;
+}
+
+/* Things that leave fade out; App.tsx's FADE_MS waits for this */
+.view,
+.status {
+  transition:
+    opacity 800ms ease,
+    visibility 800ms;
+}
+
+.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.farewell {
+  animation: arrive 400ms ease;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .status {
+    transition: none;
+  }
+  .farewell {
+    animation: none;
+  }
 }

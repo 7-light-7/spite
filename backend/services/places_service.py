@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Literal, cast
 
 from models.dtos.place_response import PlaceResponse
-from services.stars_service import tile_center
 
 logger: Logger = logging.getLogger()
 
@@ -25,10 +24,9 @@ USER_AGENT: str = os.environ.get("GEOCODER_USER_AGENT", "sky-viewer/1.0")
 NOMINATIM_INTERVAL: float = 1.1  # seconds between requests
 
 # The spot under a view slides west a quarter of a degree a minute, so lookups are
-# snapped to this grid: one per view per minute at most. Tile centres sit on only
-# seven latitudes, so there are about 10,000 grid points in all, and every answer
-# is kept on disk for good. The longer this runs, the less it asks anyone.
-GRID: float = 0.25  # degrees of longitude
+# snapped to a grid that size: one per view per minute at most. Every answer is
+# kept on disk for good, so the longer this runs, the less it asks anyone.
+GRID: float = 0.25  # degrees, of latitude and of longitude
 CACHE_PATH: Path = Path(__file__).resolve().parent.parent / "cache" / "places.json"
 RETRY_AFTER: float = 5 * 60  # seconds before asking again about a spot that failed
 
@@ -84,21 +82,31 @@ def sea_name(lat: float, lon: float) -> str | None:
     return None
 
 
-def subpoint(pixel: int, now: float) -> tuple[float, float]:
-    """Where on Earth a tile's centre is straight overhead: latitude, longitude (-180..180)"""
-    ra, dec = tile_center(pixel)
+def subpoint(center: tuple[float, float], now: float) -> tuple[float, float]:
+    """Where on Earth an RA/Dec is straight overhead: latitude, longitude (-180..180)"""
+    ra, dec = center
     # Greenwich mean sidereal time, degrees: how far the sky has turned past Greenwich
     sidereal: float = 280.46061837 + 360.98564736629 * (now - 946728000) / 86400
     return dec, (ra - sidereal + 180) % 360 - 180
 
 
-def place_under(pixel: int) -> PlaceResponse:
-    """The name of the place beneath a tile's centre right now"""
+def place_under(center: tuple[float, float]) -> PlaceResponse:
+    """The name of the place beneath an RA/Dec right now.
+
+    A spot not looked up before is looked up here, unless another lookup is
+    already running: then this answers "unnamed" at once and the caller's next
+    poll finds it. The geocoders allow a request a second, and a queue of
+    callers each waiting their turn would tie up the server.
+    """
     global _loaded
-    lat, lon = subpoint(pixel, time.time())
-    lat, lon = round(lat, 2), round(lon / GRID) * GRID
+    lat, lon = subpoint(center, time.time())
+    lat, lon = round(lat / GRID) * GRID, round(lon / GRID) * GRID
     key: str = f"{lat:g},{lon:g}"
-    with _lock:
+    if _loaded and key in _places:
+        return {"name": _places[key][0], "kind": _places[key][1], "lat": lat, "lon": lon}
+    if not _lock.acquire(blocking=False):
+        return {"name": None, "kind": None, "lat": lat, "lon": lon}
+    try:
         if not _loaded:
             _loaded = True
             try:
@@ -127,4 +135,6 @@ def place_under(pixel: int) -> PlaceResponse:
                 logger.warning("Could not name the place at %s (%s)", key, error)
 
         found: tuple[str, Kind] | None = _places.get(key)
+    finally:
+        _lock.release()
     return {"name": found[0] if found else None, "kind": found[1] if found else None, "lat": lat, "lon": lon}
