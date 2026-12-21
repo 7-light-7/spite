@@ -42,6 +42,7 @@ const TYPE_MS = 40 // per character typed; the spinner turns at half that rate
 const FADE_MS = 800 // matches the footer's opacity transition in index.css
 const FAREWELL = 'See you later, space cowboy'
 const BAR_CELLS = 20
+const TOUCH = window.matchMedia('(pointer: coarse)').matches // fingers, not a mouse
 
 // The view lives in the address, so a spot can be shared: #ra=83.8&dec=-5.4&fov=20
 // "away" stands in for having left Earth until there is a ship to leave in
@@ -257,6 +258,7 @@ export default function App() {
   const [progress, setProgress] = useState({ loaded: 0, total: 0 })
   const [error, setError] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
+  const [folded, setFolded] = useState(false)
   const [counts, setCounts] = useState({ bright: 0, satellites: 0 })
 
   // Nothing is asked of the backend about a view that is still moving
@@ -375,13 +377,26 @@ export default function App() {
         <Progress {...progress} />
       ) : (
         <p className={touched ? 'status hidden' : 'status'} aria-hidden={touched}>
-          drag to look · scroll to zoom
+          drag to look · {TOUCH ? 'pinch' : 'scroll'} to zoom
         </p>
       )}
-      <ViewInfo look={look} ground={groundNow} counts={counts} hidden={away} now={now} />
-      {farewell && <Farewell />}
-      <Credits />
-      <Clock now={now} />
+      {/* The text along the bottom. On a wide screen each piece sits in its own corner; on a
+          narrow one they stack, and the toggle folds them away to leave the sky clear. */}
+      <footer className={folded ? 'foot folded' : 'foot'}>
+        <Clock now={now} />
+        <Credits />
+        <button
+          type="button"
+          className="fold"
+          aria-expanded={!folded}
+          aria-label={folded ? 'show the text' : 'hide the text'}
+          onClick={() => setFolded(!folded)}
+        >
+          {folded ? '[+]' : '[-]'}
+        </button>
+        <ViewInfo look={look} ground={groundNow} counts={counts} hidden={away} now={now} />
+        {farewell && <Farewell />}
+      </footer>
     </>
   )
 }
