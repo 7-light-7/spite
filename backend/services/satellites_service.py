@@ -13,8 +13,7 @@ from typing import cast
 import numpy as np
 from models.dtos.satellites_response import Satellite, SatellitesResponse
 from numpy.typing import NDArray
-from services.stars_service import tile_center
-from utils import healpy_typed as hp
+from services.stars_service import unit_vectors
 from utils.orbit_typed import Orbits
 
 logger: Logger = logging.getLogger()
@@ -141,7 +140,7 @@ def observer(center: tuple[float, float]) -> tuple[NDArray[np.float64], NDArray[
     catalog's frame neither changes as the Earth turns: the place itself slides
     west along the ground, which is what the page's footer reports.
     """
-    zenith: NDArray[np.float64] = hp.ang2vec(*center)
+    zenith: NDArray[np.float64] = unit_vectors(np.array([center[0]]), np.array([center[1]])).reshape(3)
     latitude: float = math.radians(center[1])  # geodetic: "overhead" is perpendicular to the ellipsoid
     longitude: float = math.radians(center[0])
     eccentricity_sq: float = EARTH_FLATTENING * (2 - EARTH_FLATTENING)
@@ -154,8 +153,8 @@ def observer(center: tuple[float, float]) -> tuple[NDArray[np.float64], NDArray[
     return position, zenith
 
 
-def satellites_over(pixel: int, radius: float) -> SatellitesResponse | None:
-    """Satellites passing within `radius` degrees of a tile's centre, as seen from beneath it.
+def satellites_over(center: tuple[float, float], radius: float) -> SatellitesResponse | None:
+    """Satellites passing within `radius` degrees of an RA/Dec, as seen from the place beneath it.
 
     None if no orbital elements could ever be fetched.
     """
@@ -165,7 +164,7 @@ def satellites_over(pixel: int, radius: float) -> SatellitesResponse | None:
 
     now: float = time.time()
     times: NDArray[np.float64] = now + STEP * np.arange(-PAST_STEPS, FUTURE_STEPS + 1, dtype=np.float64)
-    place, zenith = observer(tile_center(pixel))
+    place, zenith = observer(center)
 
     def sightlines(positions: NDArray[np.float64]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
         """Direction and distance from the observer. Unlike a star, a satellite is
