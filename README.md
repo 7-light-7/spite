@@ -1,102 +1,57 @@
 # spite
-<img width="1917" height="995" alt="image" src="https://github.com/user-attachments/assets/a0fa71a7-58c9-4205-ab1c-24c211db0385" />
-<!-- SCREENSHOT: the image above is the opening view (from Earth, dark theme, footer and credits visible).
-     Retake it if the page has changed; keep it as the first thing in the README. -->
-My personal site is the real night sky, in 3D: 289,649 Gaia stars at their measured distances, twinkling, with the satellites that are crossing right now. Drag to look around, scroll to zoom, or [leave Earth in a ship](#flight) and fly out among them.
+
+<img alt="The night sky from Earth, dark theme, with the footer and credits" src="docs/screenshots/earth-opening.png" />
+
+My personal site is the real night sky, in 3D: 289,649 Gaia stars at their measured distances, twinkling, with the satellites crossing right now. Drag to look around, scroll to zoom, or [leave Earth in a ship](#flight) and fly out among them.
 
 Live at [spite.coffee](https://spite.coffee).
 
-<!-- SCREENSHOTS, how to add them: save each as a PNG under docs/screenshots/ with the file name given
-     in its placeholder, at a desktop window about 1920 wide unless the placeholder says otherwise.
-     Each placeholder below is an HTML comment holding a ready <img> line: remove the comment marks
-     around it once the file exists. Placeholders are searchable as "SCREENSHOT NEEDED". -->
-
 ## What it shows
 
-- **Stars** from Gaia DR4, drawn as twinkling dots sized and dimmed by magnitude. The whole sky is loaded, streamed in brightest first.
-- **Looking around.** Drag to turn in any direction; scroll or pinch to zoom from 75° of sky down to 4°. Zooming in works like magnification: fainter stars come into view. Every movement is eased and zoom speed is capped, so nothing jumps. The view is kept in the address (`#ra=83.8&dec=-5.4&fov=20`), so a spot can be shared.
-- **The brightest stars**, the ones too bright for Gaia's normal observing mode, with diffraction spikes and their names.
-- **Satellites** moving in real time: `=o=` and a name for stations, bright satellites, science and weather craft and GPS, `x` for Starlink, each trailing a wake of dashes.
-- **A footer** that names the place on Earth the view centre is straight above right now, with its coordinates (it slides west 15° an hour), the centre's RA/Dec, how much sky is on screen, and counts of the bright stars and satellites in view.
-- **Flight.** `leave earth` puts you in a low-poly ship among the stars, with momentum, three boosts, a drift and an engine you can hear. See [Flight](#flight) below.
-- **`go somewhere else`**, which turns the view to a random part of the sky.
-- **Light and dark themes** that follow the system. Dark is the night sky; light is Solarized, with faint stars in violet so they survive on paper. The renderer reads the CSS theme every frame, so a theme switch crossfades everything, stars included.
-- **A live UTC clock.**
-- **Credits** for every data source, behind `[+] credits` above the clock.
+- **Stars** from Gaia DR4, sized and dimmed by magnitude, streamed in brightest first.
+- **Zoom** from 75° of sky down to 4°. Fainter stars come into view as you zoom in. The view is kept in the address (`#ra=83.8&dec=-5.4&fov=20`), so a spot can be shared.
+- **The brightest stars**, with diffraction spikes and their names.
+- **Satellites** in real time: `=o=` and a name for stations, bright satellites, science, weather and GPS craft, `x` for Starlink.
+- **A footer** naming the place on Earth the view is straight above right now, with the view's RA/Dec, field of view, and counts of bright stars and satellites.
+- **Light and dark themes** that follow the system. Light is Solarized, with faint stars in violet.
+- **`go somewhere else`** for a random part of the sky, a live UTC clock, and `[+] credits` for every data source.
 
-Every piece of text sits on a plate of the background colour, so nothing in the sky can make it unreadable.
-
-<!-- SCREENSHOT NEEDED: docs/screenshots/earth-zoomed.png
-     From Earth, dark theme, zoomed in (scroll to roughly 20 degrees of sky) on a recognisable patch such as Orion: named bright stars with their spikes and, if one is passing, a satellite with its wake of dashes.
-     When the file is in place, delete every line of this block except the <img> line.
-<img alt="Zoomed in on Orion from Earth, with star names and a satellite crossing" src="docs/screenshots/earth-zoomed.png" />
--->
-
-<!-- SCREENSHOT NEEDED: docs/screenshots/earth-light.png
-     From Earth in the light (Solarized) theme, default zoom, footer visible. Shows the violet faint stars.
-     When the file is in place, delete every line of this block except the <img> line.
-<img alt="The same sky in the light theme" src="docs/screenshots/earth-light.png" />
--->
+<img alt="Zoomed in on Orion from Earth, with star names and a satellite" src="docs/screenshots/earth-zoomed.png" width="49%" /> <img alt="The sky in the light theme" src="docs/screenshots/earth-light.png" width="49%" />
 
 ## Flight
 
-`leave earth` puts you in a low-poly ship in the same 3D space, and `return to earth` jumps home.
+`leave earth` puts you in a low-poly ship in the same 3D space. `return to earth` jumps home.
 
-<!-- SCREENSHOT NEEDED: docs/screenshots/flight-cruise.png
-     Just after leaving Earth, at full throttle or boost: the ship from behind with its engine flames lit, the compass and speedometer at the top, the readout and key list bottom left, a few named stars in view. This is the main flight picture.
-     When the file is in place, delete every line of this block except the <img> line.
 <img alt="The ship seen from behind in flight, with compass, speedometer and readout" src="docs/screenshots/flight-cruise.png" />
--->
 
 | Control | What it does |
 |---|---|
-| Mouse | Steers. It is captured while flying; `Escape` frees it, a click takes it back |
-| `W` / `S` | Throttle up and down, four steps. Past zero, `S` brakes and then reverses, as fast as forwards |
+| Mouse | Steer. `Escape` frees the mouse, a click takes it back |
+| `W` / `S` | Throttle, four steps. Past zero, `S` brakes, then reverses |
 | `A` / `D` | Roll |
 | `Shift` | Boost, while held |
 | `F` | Mega boost, while held |
-| `Space` | Hold to gather power, then the ultra mega boost fires |
+| `Space` | Hold to charge, then the ultra mega boost fires |
 | Right click | Drift; right click again to slingshot out |
 | `X` | Cut the engine |
-| `M` | Mute the engine's sound (also the button in the corner) |
+| `M` | Mute the engine |
 
-- **Momentum.** The engine pulls the ship towards the speed asked for; cut it and the ship coasts on, slowly losing way.
-- **Stars up close.** A star you get near becomes a faceted solid in its own colour, sized by its real radius relative to other stars. The ship is slowed as it nears one, so that you arrive at it, and stops three radii out with the whole star in view.
+- **Momentum.** The ship eases to the speed you ask for, and coasts when you cut the engine.
+- **Stars up close** become faceted solids in their own colour, sized by their real radius relative to other stars. The ship slows as it nears one and stops three radii out.
+- **Drift.** A right click frees the ship from its course. It keeps going while `W` `A` `S` `D` spin it and the mouse swings the camera around it. `nose` ticks show where it points, and the `course` ring shows where it's headed. A second right click slingshots it out along the nose.
+- **Getting around.** A compass points back to Earth with the distance home, a speedometer reads light-years a second, and the readout names the nearest star and the one the nose is pointed at.
+- **Sound.** The engine is synthesized in the browser: a rumble that follows thrust, a swell as the ultra mega boost charges, and a boom when it fires.
+- **On a phone**, a steering stick sits under the left thumb and a button pad under the right. Dragging the sky steers too.
 
-<!-- SCREENSHOT NEEDED: docs/screenshots/flight-star.png
-     Stopped at a big, colourful star, ideally Betelgeuse (orange) or Sirius (blue-white): the faceted body filling a good part of the screen, the ship in front of it, the readout saying "near <name>". Fly at it and let the ship come to rest.
-     When the file is in place, delete every line of this block except the <img> line.
-<img alt="Stopped beside a giant star drawn as a faceted solid" src="docs/screenshots/flight-star.png" />
--->
+<img alt="Stopped beside Betelgeuse, drawn as a faceted solid" src="docs/screenshots/flight-star.png" width="49%" /> <img alt="Drifting, with nose and course markers" src="docs/screenshots/flight-drift.png" width="49%" />
 
-- **Drift.** A right click cuts the engine and frees the ship from its course. It carries on the way it was going while `W` `A` `S` `D` spin it (the spin has momentum too) and the mouse swings the camera around it. Ticks marked `nose` show where it points and a ring marked `course` where it is still going. A second right click slingshots it out along the nose, faster the more speed it carried in.
+<img alt="The ship under mega boost, flames at full length" src="docs/screenshots/flight-boost.png" />
 
-<!-- SCREENSHOT NEEDED: docs/screenshots/flight-drift.png
-     Mid-drift (right click while moving fast), camera swung round so the ship is seen from the side or front, mid-screen, with both the "nose" ticks and the "course" ring visible and the readout showing the drift bar.
-     When the file is in place, delete every line of this block except the <img> line.
-<img alt="Drifting: the ship seen from the side, with nose and course markers" src="docs/screenshots/flight-drift.png" />
--->
-
-- **Getting around.** A compass along the top points back to Earth and gives the distance home. Under it, a speedometer in light-years a second. The readout names the nearest star and the named star the nose is pointed at.
-- **Sound.** The engine is synthesized in the browser, with no audio files: a rumble that follows thrust, a swell as the ultra mega boost gathers, and a boom when it or a slingshot lets go.
-
-<!-- SCREENSHOT NEEDED: docs/screenshots/flight-boost.png
-     Under mega or ultra mega boost (hold F, or hold Space until it fires): long flames, wingtip streaks, the speedometer near the top of its scale and the readout showing the boost.
-     When the file is in place, delete every line of this block except the <img> line.
-<img alt="The ship under ultra mega boost, flames at full length" src="docs/screenshots/flight-boost.png" />
--->
-
-<!-- SCREENSHOT NEEDED: docs/screenshots/flight-outside.png
-     From far outside the cloud of catalog stars (about 1,000 parsecs out or more), looking back so the whole cloud is in view with the "Sol" label at its heart. A drift lets the camera turn to frame it without changing course. The compass should show the distance home.
-     When the file is in place, delete every line of this block except the <img> line.
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-outside.png (about 1,000 pc out, looking back at the whole cloud with "Sol" at its heart). Remove the comment marks once it exists.
 <img alt="Far from home: the whole catalog as a cloud of stars around Sol" src="docs/screenshots/flight-outside.png" />
 -->
 
-- **On a phone.** A steering stick sits under the left thumb and a pad of buttons under the right: throttle, cut, drift, sound, and the three boosts as hold-buttons. A drag on the sky steers too. It works upright; sideways has more room.
-
-<!-- SCREENSHOT NEEDED: docs/screenshots/flight-phone.png
-     On a phone, held sideways, in flight: the stick bottom left, the button pad bottom right, the ship between them. A real phone screenshot, not a narrowed desktop window (the touch controls only appear on a touch device). An upright one beside it is welcome as docs/screenshots/flight-phone-upright.png.
-     When the file is in place, delete every line of this block except the <img> line.
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-phone.png (a real phone, held sideways, in flight). Remove the comment marks once it exists.
 <img alt="Flight on a phone held sideways, with the stick and button pad" src="docs/screenshots/flight-phone.png" />
 -->
 
@@ -109,25 +64,19 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 | Satellite orbits | [CelesTrak](https://celestrak.org/) | Every 6 hours, last good copy kept | Yes |
 | Place names | [Nominatim](https://nominatim.org/) and [Marine Regions](https://www.marineregions.org/) | On first sight of a spot, then kept for good | Yes, less and less |
 
-**Stars.** DR4 (December 2026) has about 2 billion sources. The site carries the brightest 289,649, everything brighter than G magnitude 9.5 over the whole sky, as one 5 MB file. DR4 is a fixed release, so nothing is fetched at runtime and no outage upstream can take the sky down. The first version of this site read CDS's HiPS tiles of DR3 live; that service went dark in late 2026, which is why the stars are now a file.
-
-**The bright ones.** Gaia was built for faint stars, and the brightest in the sky saturate it. DR4 is the first release to include them: a separate table holds 49 of the 51 brightest, measured in a special observing mode added after launch. They are here as 48 dots (the two components of Acrux share one). That table has positions but no brightness, so their magnitudes are V from the IAU list, which also names another 230 stars in the file. Alpha Centauri is not in the table, so it is not in this sky.
-
-**The space.** The stars are not painted on a sphere. Each sits at its real position in parsecs from the Sun, from its Gaia parallax (`distance = 1000 / parallax`), and carries its absolute magnitude; how bright it looks is worked out on the GPU from how far the camera is from it. From Earth the camera sits at the Sun, where that gives exactly the sky seen from Earth; in flight it goes wherever the ship does. The 9% of stars with no usable parallax are placed on a shell 10,000 parsecs out, where they look right from here and stay put.
-
-**Flight, and what is not to scale.** Distances between stars are real. Star sizes are not: the Sun is drawn 0.0005 parsecs in radius, about 20,000 times too big, because at true size there would be nothing to see. Sizes relative to each other are kept, estimated from each star's brightness and colour, so a supergiant is hundreds of times the Sun. Speeds are a design choice too: boost crosses the catalog (10,000 parsecs) in about an hour, the mega boost in six minutes and the ultra mega boost in one. The Sun is not in Gaia's catalog, so it is added by hand, and for stars Gaia gives no distance or colour (mostly the brightest), Hipparcos's are used.
-
-**The view.** A perspective camera in a [three.js](https://threejs.org/) scene, north up and east to the left, as the sky looks from the ground. All the stars are one WebGL draw call; labels and satellites are text on a 2D canvas laid over it.
+- **Stars.** The brightest 289,649 of DR4's ~2 billion sources (everything brighter than G 9.5), in one 5 MB file. DR4 is a fixed release, so no outage upstream can take the sky down.
+- **The brightest ones** saturate Gaia. DR4 adds a separate table with 49 of the 51 brightest; their magnitudes are V, from the IAU list. Alpha Centauri isn't in that table, so it isn't in this sky.
+- **Real 3D.** Each star sits at its distance from its parallax (`distance = 1000 / parallax` pc), and how bright it looks is worked out on the GPU from the camera's distance. The 9% with no usable parallax sit on a shell 10,000 pc out.
+- **Not to scale.** Distances are real. Star sizes are about 20,000 times too big so there's something to see, but they keep their sizes relative to each other. Boost crosses the catalog in about an hour, mega boost in six minutes, ultra mega boost in one.
+- **Rendering.** A [three.js](https://threejs.org/) scene, north up and east left. All the stars are one WebGL draw call; labels and satellites are drawn on a 2D canvas over it.
 
 ## Where it's going
 
-In rough order:
-
-- More to do in flight: things to find at the stars, and a deeper catalog so that space far from the Sun is not only giants
-- Fainter stars as you zoom in, served from the full 2-billion-star catalog (`scripts/fetch_dr4_columns.py` is the first step: it downloads the handful of columns needed)
-- Star colour from Gaia's `BP-RP` index, and names on hover; both already reach the page
-- The Sun, Moon and planets, computed with [skyfield](https://rhodesmill.org/skyfield/), and satellites shown only while sunlit, as real passes are
-- The constellation the view is in, and a visitor's own sky
+- More to do in flight, and a deeper catalog so space far from the Sun isn't only giants
+- Fainter stars as you zoom in, from the full 2-billion-star catalog (`scripts/fetch_dr4_columns.py` is the first step)
+- Star colour from Gaia's `BP-RP`, and names on hover
+- The Sun, Moon and planets via [skyfield](https://rhodesmill.org/skyfield/), and satellites shown only while sunlit
+- The constellation you're looking at, and a visitor's own sky
 
 The bar to clear is the existing sky-chart sites, which are accurate but static. Same accuracy, but alive.
 
@@ -159,57 +108,21 @@ frontend/           Vite + React + TypeScript, strict mode
 ## API
 
 `GET /sky`
-: The whole catalog as points in space, which is what the page draws. Binary: little-endian float32, five per star, brightest first (as seen from the Sun):
-
-| Floats | Meaning |
-|---|---|
-| `x, y, z` | Position in parsecs from the Sun. `x` points at RA 0, `z` at the north celestial pole |
-| `M` | Absolute magnitude. Apparent magnitude from a distance `d` is `M + 5·log10(d) − 5` |
-| `colour` | Gaia `BP−RP`; 0.8 where it is missing |
-
-5.8 MB, streamed in chunks of 4,000 stars so a client can draw the bright ones while the rest arrive. `X-Star-Count` gives the number of stars. It never changes between deploys, so it is served cacheable for a day.
+: The whole catalog, which is what the page draws. Little-endian float32, five per star, brightest first: `x, y, z` in parsecs from the Sun (`x` at RA 0, `z` at the north celestial pole), absolute magnitude `M`, and Gaia `BP−RP` (0.8 if missing). 5.8 MB, streamed in chunks of 4,000 stars, cacheable for a day. `X-Star-Count` gives the count.
 
 `GET /sky/named`
-: The 278 stars with IAU names, as JSON in the shape below, for labels. Each also carries `index`, its position in `GET /sky`.
+: The 278 stars with IAU names, as JSON, each with its `index` in `/sky`.
 
 `GET /stars?ra=A&dec=D&radius=R`
-: Stars within `radius` degrees (≤ 90, default 50) of a point on the sky, as JSON. The page does not use this; it is the readable form of the catalog. 50° is ~47,000 stars.
-
-```json
-{
-  "center": { "ra": 45.0, "dec": 19.47 },
-  "count": 47137,
-  "stars": [ { "ra": 44.93, "dec": 8.91, "mag": 4.66, "hip": 13954 } ]
-}
-```
-
-`ra`/`dec` in degrees (epoch 2017.5), `mag` is Gaia G magnitude (smaller is brighter), `hip` is the Hipparcos id or `null`. `count` is how many stars follow. A few hundred stars also carry `"name"`, and the bright-table stars `"bright": true`; for those, `mag` is V.
-
-The response is streamed: one JSON document sent in chunks of 4,000 stars, brightest first, so the server never holds a whole response in memory.
+: Stars within `radius` degrees (≤ 90, default 50) as streamed JSON: `{center, count, stars: [{ra, dec, mag, hip}]}`, with `name` and `bright` on some. Degrees, epoch 2017.5; `mag` is Gaia G, or V for the bright-table stars. The page doesn't use it.
 
 `GET /satellites?ra=A&dec=D&radius=R`
-: Satellites passing within `radius` degrees of a point on the sky, as seen from the place on Earth directly beneath it (the one the footer names). A satellite is close, so unlike a star its place in the sky depends on where you stand.
-
-```json
-{
-  "time": 1797829942.69,
-  "step": 2.0,
-  "past": 10,
-  "elements_age": 493,
-  "satellites": [ { "id": 25544, "name": "ISS (ZARYA)", "group": "stations", "range": 431, "path": [ [68.41, -5.11] ] } ]
-}
-```
-
-Each `path` is the satellite's `[ra, dec]` every `step` seconds, from `past` samples before `time` to 90 seconds after it, so the page can animate smoothly and only poll every 30 seconds. `range` is km from the observer.
-
-Orbits come from [CelesTrak](https://celestrak.org/), free and keyless, as orbital elements: six groups, about 11,500 satellites, most of them Starlink. Positions are computed here with SGP4 and agree with skyfield's to 0.0001°. Elements are refetched every 6 hours, per group, and the last good copy is kept in `backend/cache/`: CelesTrak answers 403 to a repeat download of unchanged data, and a prediction only drifts slowly as its elements age. So unlike the stars, this part needs the backend to reach the internet. If it never has, the endpoint answers 503 and the page simply shows no satellites.
+: Satellites near a point on the sky, as seen from the place on Earth beneath it. Each has a `path` of `[ra, dec]` every `step` seconds, from `past` samples back to 90 seconds ahead, so the page only polls every 30 seconds. About 11,500 satellites from CelesTrak, positions by SGP4, elements refetched every 6 hours and cached in `backend/cache/`. Answers 503 if they've never been fetched.
 
 `GET /place?ra=A&dec=D`
-: The name of the place on Earth that a point on the sky is straight above right now: `{"name": "North Pacific Ocean", "kind": "sea", "lat": 19.47, "lon": -129.0}`. `name` and `kind` are `null` if it could not be named.
+: The place on Earth a point is straight above right now: `{"name": "North Pacific Ocean", "kind": "sea", "lat": 19.47, "lon": -129.0}`, or `null` name and kind. Nominatim names land and Marine Regions names seas, one lookup at a time, snapped to a quarter-degree grid and cached in `backend/cache/places.json`. Set `GEOCODER_USER_AGENT` before deploying, as Nominatim's policy asks.
 
-Two free, keyless services answer between them: [Nominatim](https://nominatim.org/) (OpenStreetMap) names the land, as town or county, region and country, and [Marine Regions](https://www.marineregions.org/) names the seas and oceans it has nothing for. The spot is snapped to a quarter-degree grid, which in longitude is a minute of the sky's drift. A spot nobody has looked from before takes a few seconds to name, and only one lookup runs at a time; the page shows a spinner and asks again. Each answer is kept in `backend/cache/places.json` for good, so the services are asked less the longer this runs. Nominatim's policy wants an identifying User-Agent and at most a request a second; set `GEOCODER_USER_AGENT` to the site's name before deploying.
-
-The catalog loads into memory at startup (about a second). To rebuild it, or to go deeper than magnitude 9.5, run `../.venv/bin/python scripts/build_catalog.py [mag_limit]` from `backend/`.
+To rebuild the catalog, or go deeper than magnitude 9.5, run `../.venv/bin/python scripts/build_catalog.py [mag_limit]` from `backend/`.
 
 ## Running it
 
@@ -219,16 +132,16 @@ The catalog loads into memory at startup (about a second). To rebuild it, or to 
 docker compose up --build
 ```
 
-Then open http://localhost:8080. Two containers: the backend (Python, from `backend/requirements.txt`) and the frontend (a Vite build served by nginx, which also proxies `/api/` to the backend and limits how fast any one visitor can ask). The star catalog is baked into the backend image; fetched satellite elements and place names live in the `backend-cache` volume. Both containers run as unprivileged users.
+Then open http://localhost:8080. The backend runs Python and the frontend is a Vite build on nginx, which proxies `/api/` and rate-limits visitors. Satellite elements and place names live in the `backend-cache` volume.
 
-`podman compose` works the same way; it needs the podman API socket: `systemctl --user start podman.socket` (or `enable --now` to keep it).
+`podman compose` works too, with the podman API socket running: `systemctl --user start podman.socket`.
 
 ### On a server
 
-`compose.prod.yaml` is the same two containers with [Caddy](https://caddyserver.com/) in front, which gets and renews an HTTPS certificate by itself. Only Caddy is reachable from outside.
+`compose.prod.yaml` adds [Caddy](https://caddyserver.com/) in front for HTTPS. Only Caddy is reachable from outside.
 
-1. Point the domain's `A` record (and `AAAA`, if the server has IPv6) at the server, and the same for `www`.
-2. On the server: allow SSH by key only, open ports 22, 80 and 443 and nothing else, turn on automatic security updates, and install Docker.
+1. Point the domain's `A` (and `AAAA`) record at the server, and the same for `www`.
+2. On the server: SSH by key only, open ports 22, 80 and 443 only, turn on automatic security updates, and install Docker.
 3. Clone this repo, then:
 
 ```sh
@@ -237,29 +150,25 @@ GEOCODER_USER_AGENT="example.org/1.0 (+https://example.org)" \
   docker compose -f compose.prod.yaml up -d --build
 ```
 
-Both variables are required. `GEOCODER_USER_AGENT` is how the site identifies itself to Nominatim, whose [usage policy](https://operations.osmfoundation.org/policies/nominatim/) asks for that. Put them in a `.env` file beside the compose file to avoid retyping them. To update: `git pull`, then the same command.
+Both variables are required; a `.env` file beside the compose file saves retyping them. To update: `git pull`, then the same command.
 
 What guards it:
 
-- **Rate limits per visitor**, in `frontend/nginx.conf`: 5 requests a second to the API overall, 1 a second for satellites and for place names, 6 a minute for the sky download. Over the limit is a `429`, which the page rides out.
-- **Read-only site**: only `GET` and `HEAD` are accepted, and the backend's `/docs` is off unless `API_DOCS=1`.
-- **Headers**: a content security policy that allows only the site's own files, no framing, no referrer, and HSTS from Caddy.
-- **Containers**: unprivileged users, no Linux capabilities, a read-only filesystem for the backend apart from its cache, and capped logs.
-- **Bounded outbound use**: one geocoder lookup at a time, about one a second, with at most 50,000 remembered place names; satellite elements every 6 hours.
+- **Rate limits** in `frontend/nginx.conf`: 5 requests a second to the API, 1 a second for satellites and place names, 6 a minute for the sky download.
+- **Read-only**: only `GET` and `HEAD`, and `/docs` is off unless `API_DOCS=1`.
+- **Headers**: a strict content security policy, no framing, no referrer, HSTS from Caddy.
+- **Containers**: unprivileged users, no Linux capabilities, a read-only backend filesystem apart from its cache, capped logs.
+- **Bounded outbound use**: about one geocoder lookup a second, at most 50,000 cached place names, satellite elements every 6 hours.
 
-### Containers with hot reload
+### Hot reload
 
 ```sh
 docker compose -f compose.dev.yaml up
 ```
 
-Same address, http://localhost:8080, but the source is mounted into the containers: the frontend runs Vite's dev server, which swaps an edited module into the open page, and the backend runs `uvicorn --reload`, which restarts when a Python file changes. The backend's interactive docs are at http://localhost:8080/api/docs in this stack. No rebuild, except with `--build` after `backend/requirements.txt` changes. Stop the production stack first, or run this one beside it with `PORT=8090 docker compose -f compose.dev.yaml up`.
+Same address, with Vite's dev server and `uvicorn --reload` on mounted source. The API docs are at http://localhost:8080/api/docs. Rebuild with `--build` after `backend/requirements.txt` changes. To run it beside the production stack: `PORT=8090 docker compose -f compose.dev.yaml up`.
 
-### For development
-
-Backend deps are in `backend/requirements.txt`.
-
-Two terminals.
+### Without containers
 
 ```sh
 # backend, from backend/
@@ -269,6 +178,6 @@ Two terminals.
 npm run dev
 ```
 
-The Vite dev server proxies `/api/*` to the backend on port 8000 and strips the prefix, so `fetch('/api/sky')` reaches the backend's `/sky`. Backend routes don't need an `/api` prefix.
+Vite proxies `/api/*` to port 8000 and strips the prefix, so backend routes don't need `/api`. Backend deps are in `backend/requirements.txt`.
 
 Star data: ESA/Gaia/DPAC, from the ESA Gaia archive. Star names: IAU Working Group on Star Names (CC BY). Satellite orbits: CelesTrak. Place names: © OpenStreetMap contributors (via Nominatim) and Marine Regions (Flanders Marine Institute).
