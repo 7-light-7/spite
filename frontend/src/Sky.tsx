@@ -440,6 +440,11 @@ export default function Sky({ ref, ...props }: Props) {
         sling = SLING_SECONDS
       } else if (sling <= 0) {
         drift = DRIFT_SECONDS
+        // A boost left locked on by a touch button ends here; one a key is holding down carries on after
+        if (!boostHeld && !megaHeld && !ultraHeld) {
+          lesser = 0
+          ultraWanted = false
+        }
         yawSpin = pitchSpin = 0
         viewLoose = true
         slingSpeed = clamp(velocity.length() * SLING_GAIN, BOOST_SPEED, SLING_MAX)

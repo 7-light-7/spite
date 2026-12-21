@@ -372,16 +372,16 @@ canvas {
 .pad {
   right: calc(1.1rem + env(safe-area-inset-right, 0px));
   display: grid;
-  grid-template-columns: repeat(2, 4.6rem);
-  gap: 0.4rem;
+  grid-template-columns: repeat(2, 5.6rem);
+  gap: 0.5rem;
 }
 
 .pad button {
-  padding: 0.6rem 0;
+  padding: 1.05rem 0;
   background: color-mix(in srgb, var(--bg) 60%, transparent);
   border: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
   font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   letter-spacing: 0.06em;
   color: var(--text-strong);
   user-select: none;
@@ -389,8 +389,50 @@ canvas {
   touch-action: manipulation; /* quick taps on the throttle must not zoom the page */
 }
 
+.pad button.minor {
+  grid-column: span 2; /* out of the thumb's way, across the top */
+  padding: 0.4rem 0;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
 .pad button.hold {
+  position: relative;
+  padding: 0.85rem 0 0.55rem;
   touch-action: none; /* held, not tapped */
+}
+
+.pad button small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+/* A bar along the bottom of a held boost fills over the three seconds it takes to lock */
+.pad button.hold::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 3px;
+  background: var(--text-strong);
+}
+
+.pad button.hold.holding::after {
+  width: 100%;
+  transition: width 3s linear;
+}
+
+.pad button.hold.locked::after {
+  width: 100%;
+}
+
+/* The drift button matches the boosts' height */
+.pad button:not(.hold):not(.minor) {
+  padding: 1.25rem 0;
 }
 
 .pad button[aria-pressed='true'] {
@@ -401,12 +443,13 @@ canvas {
 /* The readout (and the farewell before it) sits above the stick and the buttons; on a phone
    held upright, where the ship needs that room, it goes under the speedometer instead */
 .view.touch {
-  bottom: calc(13rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(12rem + env(safe-area-inset-bottom, 0px));
 }
 @media (orientation: portrait) {
   .view.touch {
-    top: calc(10.8rem + env(safe-area-inset-top, 0px));
+    top: calc(6.4rem + env(safe-area-inset-top, 0px));
     bottom: auto;
+    right: auto; /* only as wide as what it says */
   }
 }
 

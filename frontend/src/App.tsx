@@ -47,10 +47,10 @@ const FADE_MS = 800 // matches the footer's opacity transition in index.css
 const FAREWELL = 'See you later, space cowboy'
 const MUTED_KEY = 'spite.muted'
 const FAREWELL_MS = 3500 // how long the farewell holds before the flight readout takes its place
-const TAPE_CELLS = 21 // width of the compass; the middle cell is dead ahead
+const TOUCH = window.matchMedia('(pointer: coarse)').matches // fingers, not a mouse
+const TAPE_CELLS = TOUCH ? 13 : 21 // width of the compass; the middle cell is dead ahead
 const TAPE_SPAN = 90 // degrees from the middle of the compass to either end
 const BAR_CELLS = 20
-const TOUCH = window.matchMedia('(pointer: coarse)').matches // fingers, not a mouse
 
 // The view lives in the address, so a spot can be shared: #ra=83.8&dec=-5.4&fov=20
 // "away" stands in for having left Earth until there is a ship to leave in
@@ -211,6 +211,8 @@ function Compass({ flight }: { flight: Telemetry }) {
   return (
     <p className="compass" title="Where Earth is from the ship's nose">
       earth [{cells.join('')}] {vertical} {formatDistance(flight.fromHome)}
+      {/* A phone has no room for the gauge: its speed rides on the compass's row, as a number */}
+      {TOUCH && !flight.returning && ` · ${(flight.speed * LIGHT_YEARS).toFixed(flight.speed * LIGHT_YEARS >= 100 ? 0 : 1)} ly/s`}
     </p>
   )
 }
@@ -289,37 +291,68 @@ function Stick({ onStick }: { onStick: (x: number, y: number) => void }) {
   )
 }
 
-// A boost that lasts as long as the thumb is on it
+const LOCK_MS = 3000 // a boost held this long stays on when let go
+
+// A boost that lasts as long as the thumb is on it. Held for three seconds it locks, shown in
+// brackets, and the thumb can come off; a tap on it, or a drift, lets it go again.
 function Hold({ level, flight, onBoost, children }: { level: number; flight: Telemetry; onBoost: (level: number) => void; children: string }) {
   const lit = flight.boost === level || (level === 3 && flight.charge > 0)
+  const [latched, setLatched] = useState(false)
+  const [holding, setHolding] = useState(false)
+  const locked = latched && lit // anything else that ends the boost ends the lock with it
+  const press = useRef({ timer: 0, locked: false, releasing: false })
+  useEffect(() => () => window.clearTimeout(press.current.timer), [])
+  const release = () => {
+    window.clearTimeout(press.current.timer)
+    setHolding(false)
+    if (press.current.releasing) press.current.releasing = false
+    else if (!press.current.locked) onBoost(0)
+  }
   return (
     <button
       type="button"
-      className="hold"
+      className={locked ? 'hold locked' : holding ? 'hold holding' : 'hold'}
       aria-pressed={lit}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId)
+        if (locked) {
+          // A tap on a locked boost lets it go
+          press.current.locked = false
+          press.current.releasing = true
+          setLatched(false)
+          onBoost(0)
+          return
+        }
+        press.current.locked = false
+        setLatched(false)
+        setHolding(true)
         onBoost(level)
+        press.current.timer = window.setTimeout(() => {
+          press.current.locked = true
+          setLatched(true)
+        }, LOCK_MS)
       }}
-      onPointerUp={() => onBoost(0)}
-      onPointerCancel={() => onBoost(0)}
+      onPointerUp={release}
+      onPointerCancel={release}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {children}
+      {locked ? `[${children}]` : children}
+      {/* Under the name: what holding on will do, then that it has; a bar along the bottom fills meanwhile */}
+      <small>{locked ? 'locked · tap' : holding ? 'hold to lock' : '\u00a0'}</small>
     </button>
   )
 }
 
+// A phone flies on the boosts alone: no throttle to step, just three strengths of push, each for
+// as long as it is held, and the drift. Fewer buttons, so each can be big.
 function Pad({
   flight,
-  onThrottle,
   onBoost,
   muted,
   onMute,
   onDrift,
 }: {
   flight: Telemetry
-  onThrottle: (step: number) => void
   onBoost: (level: number) => void
   muted: boolean
   onMute: () => void
@@ -328,29 +361,20 @@ function Pad({
   const drifting = flight.drift > 0
   return (
     <div className="pad">
-      <button type="button" onClick={() => onThrottle(1)} aria-label="more throttle">
-        [+]
+      <button type="button" className="minor" aria-pressed={!muted} onClick={onMute} aria-label="engine sound">
+        {muted ? 'muted' : 'sound'}
       </button>
       <Hold level={1} flight={flight} onBoost={onBoost}>
         boost
       </Hold>
-      <button type="button" onClick={() => onThrottle(-1)} aria-label="less throttle, then reverse">
-        [-]
-      </button>
       <Hold level={2} flight={flight} onBoost={onBoost}>
         mega
       </Hold>
-      <button type="button" onClick={() => onThrottle(0)} aria-label="cut the engine">
-        cut
-      </button>
       <Hold level={3} flight={flight} onBoost={onBoost}>
         ultra
       </Hold>
       <button type="button" aria-pressed={drifting} onClick={onDrift}>
         {drifting ? 'sling' : 'drift'}
-      </button>
-      <button type="button" aria-pressed={!muted} onClick={onMute} aria-label="engine sound">
-        {muted ? 'muted' : 'sound'}
       </button>
     </div>
   )
@@ -398,26 +422,43 @@ function Hud({ flight }: { flight: Telemetry }) {
         <>sling    [{'>'.repeat(THROTTLE_STEPS)}]&gt;&gt;&gt;&gt;&gt;&gt;</>
       ) : (
         <>
-          {ultra ? 'ultra   ' : mega ? 'mega    ' : flight.boost ? 'boost   ' : reverse ? 'reverse ' : 'throttle'} [{bar}]{ultra ? '>>>>' : mega ? '>>' : ''}
+          {ultra ? 'ultra   ' : mega ? 'mega    ' : flight.boost ? 'boost   ' : reverse ? 'reverse ' : TOUCH ? 'engine  ' : 'throttle'} [{bar}]{ultra ? '>>>>' : mega ? '>>' : ''}
         </>
       )}{note}
       <br />
-      {flight.near ? (
-        <>
-          near {flight.near.name ?? 'an unnamed star'} · {formatDistance(flight.near.distance)}
-        </>
+      {TOUCH ? (
+        // On a phone, one line: what the nose is on if anything, else what is nearest
+        flight.target ? (
+          <>
+            at {flight.target.name} · {formatDistance(flight.target.distance)}
+          </>
+        ) : flight.near ? (
+          <>
+            near {flight.near.name ?? 'a star'} · {formatDistance(flight.near.distance)}
+          </>
+        ) : (
+          'charting'
+        )
       ) : (
-        'charting'
-      )}
-      <br />
-      {flight.target ? (
         <>
-          pointed at {flight.target.name} · {formatDistance(flight.target.distance)}
+          {flight.near ? (
+            <>
+              near {flight.near.name ?? 'an unnamed star'} · {formatDistance(flight.near.distance)}
+            </>
+          ) : (
+            'charting'
+          )}
+          <br />
+          {flight.target ? (
+            <>
+              pointed at {flight.target.name} · {formatDistance(flight.target.distance)}
+            </>
+          ) : (
+            'pointed at open sky'
+          )}
+          <br />
         </>
-      ) : (
-        'pointed at open sky'
       )}
-      <br />
       {!TOUCH && (
         <span className="keys">
           {(drifting
@@ -682,7 +723,7 @@ export default function App() {
       {away ? (
         <>
           {flight && <Compass flight={flight} />}
-          {flight && !flight.returning && <Speedometer flight={flight} />}
+          {flight && !flight.returning && !TOUCH && <Speedometer flight={flight} />}
           <button type="button" className="return" disabled={mode === 'returning'} onClick={() => setMode('returning')}>
             return to earth
           </button>
@@ -721,7 +762,6 @@ export default function App() {
           <Stick onStick={(x, y) => sky.current?.stick(x, y)} />
           <Pad
             flight={flight}
-            onThrottle={(step) => sky.current?.throttle(step)}
             onBoost={(level) => sky.current?.boost(level)}
             muted={muted}
             onMute={toggleMute}
