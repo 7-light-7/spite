@@ -103,8 +103,7 @@ canvas {
 .clock,
 .view,
 .status,
-.credits,
-.fold {
+.credits {
   position: fixed;
   margin: 0;
   font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
@@ -126,8 +125,7 @@ canvas {
 .clock,
 .view,
 .status,
-.credits,
-.fold {
+.credits {
   padding: 0.35rem 0.6rem;
   margin: -0.35rem -0.6rem;
   background: color-mix(in srgb, var(--bg) 85%, transparent);
@@ -256,87 +254,57 @@ canvas {
   }
 }
 
-/* The bottom text's wrapper. On a wide screen it is not a box at all: each piece is fixed in
-   its own corner, and the fold toggle has nothing to do. */
-.foot {
-  display: contents;
-}
-
-.fold {
-  display: none;
-  color: var(--text);
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-/* A phone held upright. The corners are too close together to hold a box each, so the bottom
-   text becomes one stack: the clock, credits and fold toggle in a row, the view's details
-   below them across the full width. */
+/* A phone held upright has room for less. The details box runs across the bottom; credits
+   take the top right corner from "go somewhere else" (a drag goes anywhere anyway) and the
+   clock goes. */
 @media (max-width: 640px) {
+  .elsewhere,
+  .clock {
+    display: none;
+  }
+
   .title,
-  .elsewhere {
+  .credits {
     top: calc(1rem + env(safe-area-inset-top, 0px));
   }
   .title,
   .status {
     left: 1.1rem;
   }
-  .elsewhere {
-    right: 1.1rem;
-  }
   .status {
     top: calc(3.25rem + env(safe-area-inset-top, 0px));
     font-size: 0.85rem;
   }
 
-  .foot {
-    position: fixed;
-    left: 0.5rem;
-    right: 0.5rem;
-    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: 0.4rem;
-    pointer-events: none; /* the gaps between the boxes still drag the sky */
+  .credits {
+    right: 1.1rem;
+    bottom: auto;
+    font-size: 1rem; /* matches the title across from it */
+    line-height: inherit;
+    z-index: 1; /* its list opens over the hint */
   }
 
-  .foot > * {
-    position: static;
+  /* The list drops down beneath the word as a plate of its own, the width of the screen */
+  .credits ul {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: -1px;
+    box-sizing: border-box;
+    width: calc(100vw - 2.2rem + 1.2rem);
     margin: 0;
-    pointer-events: auto;
-  }
-
-  .clock {
-    margin-right: auto; /* left of the row; credits and the toggle keep to the right */
+    padding: 0.35rem 0.6rem;
     font-size: 0.8rem;
-    letter-spacing: 0;
-  }
-
-  .credits[open] {
-    flex-basis: 100%; /* the opened list takes a row to itself */
-  }
-
-  .fold {
-    display: block;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text-muted) 35%, transparent);
   }
 
   .view {
-    order: 1; /* below the row, whatever the markup order */
-    flex-basis: 100%;
-    box-sizing: border-box;
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     font-size: 0.8rem;
     letter-spacing: 0.04em;
-  }
-
-  /* No room to keep an invisible box in the stack while it fades */
-  .view.hidden {
-    display: none;
-  }
-
-  /* Folded away: only the toggle is left, in the corner */
-  .foot.folded > :not(.fold) {
-    display: none;
   }
 }
