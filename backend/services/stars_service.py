@@ -16,10 +16,11 @@ from utils import healpy_typed as hp
 
 logger: Logger = logging.getLogger()
 
-# Every Gaia DR3 star down to a magnitude limit, whole sky, brightest first.
-# Built once from the ESA Gaia archive by scripts/build_catalog.py and committed:
-# DR3 is a fixed release, so nothing is fetched at runtime.
-CATALOG_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "gaia_dr3.csv.gz"
+# Every Gaia DR4 star down to a magnitude limit, whole sky, brightest first, plus
+# the stars of Gaia's bright-star table. Built once from the ESA Gaia archive by
+# scripts/build_catalog.py and committed: DR4 is a fixed release, so nothing is
+# fetched at runtime. The file also carries parallax and colour, unused so far.
+CATALOG_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "gaia_dr4.csv.gz"
 
 # A "location" is one of the 48 order-1 HEALPix tiles; the view points at its centre
 TILE_ORDER: int = 1
@@ -38,8 +39,9 @@ class Catalog:
 
     ra: NDArray[np.float64]  # degrees
     dec: NDArray[np.float64]  # degrees
-    mag: NDArray[np.float64]  # Gaia G; smaller is brighter
+    mag: NDArray[np.float64]  # Gaia G (V for bright-table stars); smaller is brighter
     hip: NDArray[np.int64]  # Hipparcos id, 0 for none
+    extra: dict[int, str]  # row -> JSON for the few stars with a name or the bright flag
     vec: NDArray[np.float64]  # unit vectors, shape (n, 3)
 
 
@@ -53,12 +55,15 @@ def load_catalog() -> Catalog:
     dec: list[float] = []
     mag: list[float] = []
     hip: list[int] = []
-    with gzip.open(CATALOG_PATH, "rt", newline="") as file:
-        for row in csv.DictReader(file):
+    extra: dict[int, str] = {}
+    with gzip.open(CATALOG_PATH, "rt", newline="", encoding="utf-8") as file:
+        for index, row in enumerate(csv.DictReader(file)):
             ra.append(float(row["ra"]))
             dec.append(float(row["dec"]))
             mag.append(float(row["mag"]))
             hip.append(int(row["hip"]) if row["hip"] else 0)
+            if row["name"]:
+                extra[index] = f',"name":{json.dumps(row["name"])}' + (',"bright":true' if row["bright"] else "")
     if not ra:
         raise RuntimeError(f"{CATALOG_PATH} has no stars in it")
 
@@ -67,6 +72,7 @@ def load_catalog() -> Catalog:
         dec=np.array(dec),
         mag=np.array(mag),
         hip=np.array(hip, dtype=np.int64),
+        extra=extra,
         vec=hp.ang2vec(ra, dec),
     )
     logger.info("Loaded %d stars from %s", len(ra), CATALOG_PATH.name)
@@ -117,9 +123,10 @@ def stream_stars(pixel: int, radius: float) -> Iterator[str]:
         decs: list[float] = cast(list[float], cat.dec[part].tolist())
         mags: list[float] = cast(list[float], cat.mag[part].tolist())
         hips: list[int] = cast(list[int], cat.hip[part].tolist())
+        extras: list[str] = [cat.extra.get(row, "") for row in cast(list[int], part.tolist())]
         body: str = ",".join(
-            f'{{"ra":{ra!r},"dec":{dec!r},"mag":{mag!r},"hip":{hip or "null"}}}'
-            for ra, dec, mag, hip in zip(ras, decs, mags, hips, strict=True)
+            f'{{"ra":{ra!r},"dec":{dec!r},"mag":{mag!r},"hip":{hip or "null"}{extra}}}'
+            for ra, dec, mag, hip, extra in zip(ras, decs, mags, hips, extras, strict=True)
         )
         yield body if start == 0 else "," + body
 

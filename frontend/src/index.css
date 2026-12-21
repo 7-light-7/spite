@@ -99,10 +99,21 @@ canvas {
 .title,
 .elsewhere {
   top: 1.25rem;
-  padding: 0;
-  border: 0;
-  background: none;
   user-select: none;
+}
+
+/* Every piece of text over the sky sits on a plate of the background colour, mostly opaque,
+   so a bright star or a passing satellite behind it can't make it unreadable.
+   The negative margin cancels the padding, leaving the text where it was. */
+.title,
+.elsewhere,
+.clock,
+.view,
+.status {
+  padding: 0.35rem 0.6rem;
+  margin: -0.35rem -0.6rem;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 35%, transparent);
 }
 
 .title {

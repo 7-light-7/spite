@@ -1,0 +1,38 @@
+# Development stack with hot reload: source is mounted into the containers, so an
+# edit shows up without a rebuild.
+#
+#   docker compose -f compose.dev.yaml up
+#
+# Then open http://localhost:8080, the same address as the production stack in
+# compose.yaml (stop that one first, or set PORT to another). The frontend is Vite's
+# dev server, which swaps changed modules into the open page; the backend is
+# uvicorn with --reload, which restarts when a Python file changes.
+# Rebuild (add --build) only when backend/requirements.txt changes.
+services:
+  backend:
+    build: ./backend
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1" # no root-owned __pycache__ left in the mounted source
+    volumes:
+      - ./backend:/app
+      - satellite-cache:/app/cache # kept in a volume, so nothing root-owned lands in backend/cache
+
+  frontend:
+    image: node:24-alpine
+    working_dir: /app
+    # npm ci is quick when the volume already holds the modules; it reruns so a changed lockfile is picked up
+    command: sh -c "npm ci && npx vite --host 0.0.0.0 --port 5173"
+    environment:
+      API_TARGET: http://backend:8000 # where Vite proxies /api to; see vite.config.ts
+    volumes:
+      - ./frontend:/app
+      - frontend-modules:/app/node_modules # the container's own install; the host's stays untouched
+    ports:
+      - "${PORT:-8080}:5173" # PORT=8090 docker compose ... to run beside the production stack
+    depends_on:
+      - backend
+
+volumes:
+  satellite-cache:
+  frontend-modules:
