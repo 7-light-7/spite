@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 // Shape of one star from GET /stars
 interface Star {
@@ -6,6 +6,8 @@ interface Star {
   dec: number // declination, degrees
   mag: number // apparent magnitude: smaller is brighter
   hip: number | null // Hipparcos id, when the star has one
+  name?: string // IAU name, for the few hundred stars that have one
+  bright?: boolean // one of the stars too bright for Gaia's normal pipeline, from its bright-star table
 }
 
 interface SkyResponse {
@@ -23,6 +25,7 @@ interface PlacedStar {
   brightness: number // 0 (faintest) .. 1 (brightest); the theme decides what opacity that maps to
   phase: number
   speed: number
+  label?: string // only the bright-table stars are labelled
 }
 
 interface View {
@@ -39,13 +42,14 @@ const FIELD_FILL = 0.92
 const BRIGHTEST_MAG = 2
 const FAINTEST_MAG = 10
 const FAINT_RADIUS = 1 // dots smaller than this are drawn in the theme's faint-star colour
+const LARGEST_RADIUS = 6.5 // Sirius would otherwise be a 13px disc; the spikes carry the rest
 const MAX_RADIUS = 60
 
 const rad = (deg: number) => (deg * Math.PI) / 180
 
 function radiusFor(mag: number): number {
   // Each magnitude step is ~2.5x dimmer; shrink the dot gently with that
-  return Math.max(0.35, 3.2 * Math.pow(10, -0.18 * (mag - BRIGHTEST_MAG)))
+  return Math.min(LARGEST_RADIUS, Math.max(0.35, 3.2 * Math.pow(10, -0.18 * (mag - BRIGHTEST_MAG))))
 }
 
 function brightnessFor(mag: number): number {
@@ -83,6 +87,7 @@ function place(stars: Star[], center: { ra: number; dec: number }): PlacedStar[]
       brightness: brightnessFor(s.mag),
       phase: Math.random() * Math.PI * 2,
       speed: 0.6 + Math.random() * 1.2, // radians per second
+      label: s.bright ? s.name : undefined,
     }
   })
   // Brightest first, so the renderer switches colour once rather than per star
@@ -91,6 +96,7 @@ function place(stars: Star[], center: { ra: number; dec: number }): PlacedStar[]
 
 function Sky({ stars }: { stars: PlacedStar[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const labelled = useMemo(() => stars.filter((s) => s.label !== undefined), [stars])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -162,6 +168,31 @@ function Sky({ stars }: { stars: PlacedStar[] }) {
           ctx.fill()
         }
       }
+
+      // The bright-table stars: diffraction spikes, as a telescope shows a star too bright for it, and a name
+      ctx.strokeStyle = ink
+      ctx.lineWidth = dpr
+      ctx.font = `${12 * dpr}px ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace`
+      ctx.textBaseline = 'middle'
+      const labelInk = rootStyle.getPropertyValue('--text')
+      for (const s of labelled) {
+        const x = cx + s.x * scale
+        const y = cy - s.y * scale
+        if (x < 0 || x > w || y < 0 || y > h) continue // matches the count in the footer
+        const twinkle = 1 + 0.3 * Math.sin(t * s.speed + s.phase)
+        const r = s.radius * dpr
+        const reach = r * 4.5 * twinkle
+        ctx.globalAlpha = 0.45
+        ctx.beginPath()
+        ctx.moveTo(x - reach, y)
+        ctx.lineTo(x + reach, y)
+        ctx.moveTo(x, y - reach)
+        ctx.lineTo(x, y + reach)
+        ctx.stroke()
+        ctx.globalAlpha = 1
+        ctx.fillStyle = labelInk
+        ctx.fillText(s.label ?? '', x + r + 8 * dpr, y + r + 8 * dpr)
+      }
       ctx.globalAlpha = 1
       frame = requestAnimationFrame(draw)
     }
@@ -171,7 +202,7 @@ function Sky({ stars }: { stars: PlacedStar[] }) {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
     }
-  }, [stars])
+  }, [stars, labelled])
 
   return <canvas ref={canvasRef} />
 }
@@ -228,12 +259,25 @@ function ViewInfo({ view, now }: { view: View; now: Date }) {
   const overheadLon = view.center.ra - siderealTime(now)
   const acrossUnits = width / scaleFor(width, height)
   const acrossDeg = (4 * Math.atan(acrossUnits / 4) * 180) / Math.PI
+  const halfWidth = acrossUnits / 2
+  const halfHeight = height / scaleFor(width, height) / 2
+  const brightInView = view.stars.filter(
+    (s) => s.label !== undefined && Math.abs(s.x) <= halfWidth && Math.abs(s.y) <= halfHeight,
+  ).length
 
   return (
     <p className="view">
       looking straight up from {formatLatLon(view.center.dec, overheadLon)}
       <br />
       tile {view.pixel + 1}/{view.tiles} · {formatRaDec(view.center)} · {Math.round(acrossDeg)}° of sky across
+      {brightInView > 0 && (
+        <>
+          <br />
+          <span title="Gaia DR4's bright-star table: stars that saturate the normal pipeline, measured in a special observing mode">
+            ┼ {brightInView} too bright for Gaia's normal mode
+          </span>
+        </>
+      )}
     </p>
   )
 }
