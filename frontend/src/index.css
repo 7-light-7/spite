@@ -103,7 +103,12 @@ canvas {
 .clock,
 .view,
 .status,
-.credits {
+.credits,
+.leave,
+.return,
+.sound,
+.speed,
+.compass {
   position: fixed;
   margin: 0;
   font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
@@ -125,7 +130,12 @@ canvas {
 .clock,
 .view,
 .status,
-.credits {
+.credits,
+.leave,
+.return,
+.sound,
+.speed,
+.compass {
   padding: 0.35rem 0.6rem;
   margin: -0.35rem -0.6rem;
   background: color-mix(in srgb, var(--bg) 85%, transparent);
@@ -254,6 +264,153 @@ canvas {
   }
 }
 
+/* ---- flight ---- */
+
+.leave,
+.return,
+.sound {
+  right: 1.5rem;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.leave {
+  top: 3.6rem; /* under "go somewhere else" */
+}
+
+.return {
+  top: 1.25rem;
+}
+
+.sound {
+  bottom: 1.5rem;
+}
+
+.leave:hover,
+.return:hover,
+.sound:hover {
+  color: var(--ink);
+}
+
+.leave:disabled,
+.return:disabled {
+  color: var(--text-muted);
+  cursor: wait;
+}
+
+/* Under the compass, the speedometer */
+.speed {
+  top: 3.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.85rem;
+  white-space: pre;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  user-select: none;
+}
+
+/* Which way home is, top and centre like a ship's compass */
+.compass {
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.85rem;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.hud {
+  white-space: pre-wrap; /* the padding that lines the bars up is spaces */
+}
+
+.hud .keys {
+  color: var(--text-muted);
+}
+
+/* ---- flying by touch ---- */
+
+.stick,
+.pad {
+  position: fixed;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stick {
+  left: calc(1.5rem + env(safe-area-inset-left, 0px));
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--text-muted) 70%, transparent);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  touch-action: none; /* the thumb moves the stick, not the page */
+}
+
+.stick .knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin: -1.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--text);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
+  color: var(--text-strong);
+  pointer-events: none;
+}
+
+.pad {
+  right: calc(1.1rem + env(safe-area-inset-right, 0px));
+  display: grid;
+  grid-template-columns: repeat(2, 4.6rem);
+  gap: 0.4rem;
+}
+
+.pad button {
+  padding: 0.6rem 0;
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
+  font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--text-strong);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* quick taps on the throttle must not zoom the page */
+}
+
+.pad button.hold {
+  touch-action: none; /* held, not tapped */
+}
+
+.pad button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--text);
+}
+
+/* The readout (and the farewell before it) sits above the stick and the buttons; on a phone
+   held upright, where the ship needs that room, it goes under the speedometer instead */
+.view.touch {
+  bottom: calc(13rem + env(safe-area-inset-bottom, 0px));
+}
+@media (orientation: portrait) {
+  .view.touch {
+    top: calc(10.8rem + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
+}
+
+
 /* A phone held upright has room for less. The details box runs across the bottom; credits
    take the top right corner from "go somewhere else" (a drag goes anywhere anyway) and the
    clock goes. */
@@ -261,6 +418,37 @@ canvas {
   .elsewhere,
   .clock {
     display: none;
+  }
+
+  /* Second row: the way out on the right, or the compass across the middle */
+  .leave,
+  .return {
+    right: 1.1rem;
+  }
+  .leave {
+    top: calc(3.25rem + env(safe-area-inset-top, 0px));
+  }
+  .compass {
+    top: calc(3.6rem + env(safe-area-inset-top, 0px));
+  }
+  .return {
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+  .sound {
+    top: calc(6.2rem + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    right: 1.1rem;
+  }
+  .compass,
+  .speed {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+  .speed {
+    top: calc(6rem + env(safe-area-inset-top, 0px));
+  }
+  .sound {
+    top: calc(9rem + env(safe-area-inset-top, 0px));
   }
 
   .title,
@@ -272,7 +460,7 @@ canvas {
     left: 1.1rem;
   }
   .status {
-    top: calc(3.25rem + env(safe-area-inset-top, 0px));
+    top: calc(5.5rem + env(safe-area-inset-top, 0px));
     font-size: 0.85rem;
   }
 

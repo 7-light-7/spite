@@ -65,3 +65,52 @@ export function formatRaDec(center: { ra: number; dec: number }): string {
   const sign = center.dec >= 0 ? '+' : '−'
   return `RA ${h}h${m}m Dec ${sign}${Math.abs(center.dec).toFixed(1)}°`
 }
+
+// ---- flight ----
+
+export const LIGHT_YEARS = 3.2616 // in a parsec
+export const AU = 206_265 // astronomical units (Earth-Sun distances) in a parsec
+
+// A star's radius in solar radii, estimated from how bright it is and what colour it is: a
+// star as luminous as it is, at the temperature its colour implies, has to be this big.
+// Rough (no allowance for dust, or for light outside Gaia's band), but it puts a red dwarf,
+// the Sun and a supergiant in the right order, tens to hundreds of times apart.
+export function starRadius(absMag: number, colour: number): number {
+  const bv = (colour - 0.02) / 1.25 // Gaia's BP-RP back to B-V, about
+  const temperature = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62)) // Ballesteros' formula
+  const luminosity = Math.pow(10, -0.4 * (absMag - 4.67)) // the Sun is 4.67 in G
+  return clamp(Math.sqrt(luminosity) * Math.pow(5772 / temperature, 2), 0.1, 1000)
+}
+
+// The light of a star of this colour, as red, green, blue (0-1): blue-white through white to orange-red
+const TINTS: [number, Vec3][] = [
+  [-0.3, [0.61, 0.69, 1.0]],
+  [0.3, [0.8, 0.85, 1.0]],
+  [0.8, [1.0, 0.96, 0.9]],
+  [1.5, [1.0, 0.8, 0.55]],
+  [2.5, [1.0, 0.6, 0.35]],
+  [4.0, [1.0, 0.42, 0.25]],
+]
+export function starTint(colour: number): Vec3 {
+  const c = clamp(colour, TINTS[0][0], TINTS[TINTS.length - 1][0])
+  let i = 1
+  while (TINTS[i][0] < c) i++
+  const [c0, a] = TINTS[i - 1]
+  const [c1, b] = TINTS[i]
+  const f = (c - c0) / (c1 - c0)
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]
+}
+
+// A distance in parsecs, in whichever unit reads best at that size
+// A speed in parsecs a second as ground covered each second
+export function formatPace(parsecsASecond: number): string {
+  const lightYears = parsecsASecond * LIGHT_YEARS
+  return `${lightYears >= 100 ? lightYears.toFixed(0) : lightYears.toFixed(2)} light-years a second`
+}
+
+export function formatDistance(parsecs: number): string {
+  if (parsecs < 0.01) return `${Math.round(parsecs * AU).toLocaleString('en')} AU`
+  if (parsecs < 10) return `${parsecs.toFixed(2)} pc`
+  if (parsecs < 1000) return `${parsecs.toFixed(1)} pc`
+  return `${Math.round(parsecs).toLocaleString('en')} pc`
+}

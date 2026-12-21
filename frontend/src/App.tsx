@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Sky, { MAX_FOV, MIN_FOV, type NamedStar, type Satellites, type SkyHandle } from './Sky'
+import { BOOST_SPEED, FULL_SPEED, MEGA_SPEED, SLING_MAX, ULTRA_SPEED, SATELLITES_GONE, THROTTLE_STEPS, type Telemetry } from './flight'
 import {
   type Look,
+  LIGHT_YEARS,
+  formatPace,
   clamp,
   deg,
+  formatDistance,
   formatLatLon,
   formatRaDec,
   fovAcross,
@@ -41,6 +45,10 @@ const SPINNER = ['|', '/', '-', '\\']
 const TYPE_MS = 40 // per character typed; the spinner turns at half that rate
 const FADE_MS = 800 // matches the footer's opacity transition in index.css
 const FAREWELL = 'See you later, space cowboy'
+const MUTED_KEY = 'spite.muted'
+const FAREWELL_MS = 3500 // how long the farewell holds before the flight readout takes its place
+const TAPE_CELLS = 21 // width of the compass; the middle cell is dead ahead
+const TAPE_SPAN = 90 // degrees from the middle of the compass to either end
 const BAR_CELLS = 20
 const TOUCH = window.matchMedia('(pointer: coarse)').matches // fingers, not a mouse
 
@@ -151,7 +159,7 @@ function Farewell() {
     return () => clearTimeout(timer)
   }, [])
   return (
-    <p className="view farewell">
+    <p className={TOUCH ? 'view farewell touch' : 'view farewell'}>
       <TypedName text={FAREWELL} loading={loading} />
     </p>
   )
@@ -181,6 +189,260 @@ function Credits() {
         ))}
       </ul>
     </details>
+  )
+}
+
+// Which way home is. A strip stands for the half of space in front of the ship, with E where
+// Earth lies along it; at an end, an arrow says it is behind and which way round is shorter.
+// The mark after it says whether to climb or dive.
+function Compass({ flight }: { flight: Telemetry }) {
+  const cells = Array.from({ length: TAPE_CELLS }, () => '-')
+  const middle = (TAPE_CELLS - 1) / 2
+  cells[middle] = '|'
+  let vertical = ' '
+  if (flight.home) {
+    const { yaw, pitch } = flight.home
+    if (Math.abs(yaw) > TAPE_SPAN) cells[yaw < 0 ? 0 : TAPE_CELLS - 1] = yaw < 0 ? '<' : '>'
+    else cells[Math.round(middle + (yaw / TAPE_SPAN) * middle)] = 'E'
+    vertical = pitch > 8 ? '^' : pitch < -8 ? 'v' : ' '
+  } else {
+    cells[middle] = 'E'
+  }
+  return (
+    <p className="compass" title="Where Earth is from the ship's nose">
+      earth [{cells.join('')}] {vertical} {formatDistance(flight.fromHome)}
+    </p>
+  )
+}
+
+// The speedometer, in light-years a second. The needle is on a logarithmic scale, or the
+// throttle's speeds would not register beside the boosts'.
+const GAUGE_CELLS = 30
+const GAUGE_FLOOR = FULL_SPEED / 100
+const gaugeAlong = (speed: number) => Math.log(speed / GAUGE_FLOOR) / Math.log(SLING_MAX / GAUGE_FLOOR)
+// The scale under the needle: a mark at each tenfold, in light-years a second
+const GAUGE_SCALE = (() => {
+  const row = Array.from({ length: GAUGE_CELLS + 2 }, () => ' ')
+  for (const [label, lightYears] of [['0.1', 0.1], ['1', 1], ['10', 10], ['100', 100]] as const) {
+    const at = 1 + Math.round(gaugeAlong(lightYears / LIGHT_YEARS) * GAUGE_CELLS) - Math.floor(label.length / 2)
+    for (let i = 0; i < label.length; i++) row[at + i] = label[i]
+  }
+  return row.join('')
+})()
+function Speedometer({ flight }: { flight: Telemetry }) {
+  const filled = flight.speed > GAUGE_FLOOR ? clamp(Math.ceil(gaugeAlong(flight.speed) * GAUGE_CELLS), 1, GAUGE_CELLS) : 0
+  return (
+    <p className="speed" title="The ship's speed, in light-years a second">
+      [{'|'.repeat(filled).padEnd(GAUGE_CELLS, '.')}]
+      <br />
+      {GAUGE_SCALE}
+      <br />
+      {formatPace(flight.speed)}
+    </p>
+  )
+}
+
+// ---- flying by touch: a stick under the left thumb, buttons under the right ----
+
+const STICK_REACH = 44 // pixels the knob travels from the middle to all the way over
+
+// Push it and the ship turns that way for as long as it is held: the further, the faster
+function Stick({ onStick }: { onStick: (x: number, y: number) => void }) {
+  const [knob, setKnob] = useState({ x: 0, y: 0 })
+  const move = (event: React.PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect()
+    let x = (event.clientX - (box.left + box.width / 2)) / STICK_REACH
+    let y = (event.clientY - (box.top + box.height / 2)) / STICK_REACH
+    const far = Math.hypot(x, y)
+    if (far > 1) {
+      x /= far
+      y /= far
+    }
+    setKnob({ x, y })
+    onStick(x, -y) // up the screen is nose up
+  }
+  const release = () => {
+    setKnob({ x: 0, y: 0 })
+    onStick(0, 0)
+  }
+  // Taken off the screen mid-push (the flight ends), the ship must not be left turning
+  useEffect(() => () => onStick(0, 0), []) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div
+      className="stick"
+      role="application"
+      aria-label="steering stick"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId)
+        move(event)
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) move(event)
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+    >
+      <span className="knob" style={{ transform: `translate(${knob.x * STICK_REACH}px, ${knob.y * STICK_REACH}px)` }}>
+        +
+      </span>
+    </div>
+  )
+}
+
+// A boost that lasts as long as the thumb is on it
+function Hold({ level, flight, onBoost, children }: { level: number; flight: Telemetry; onBoost: (level: number) => void; children: string }) {
+  const lit = flight.boost === level || (level === 3 && flight.charge > 0)
+  return (
+    <button
+      type="button"
+      className="hold"
+      aria-pressed={lit}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId)
+        onBoost(level)
+      }}
+      onPointerUp={() => onBoost(0)}
+      onPointerCancel={() => onBoost(0)}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {children}
+    </button>
+  )
+}
+
+function Pad({
+  flight,
+  onThrottle,
+  onBoost,
+  muted,
+  onMute,
+  onDrift,
+}: {
+  flight: Telemetry
+  onThrottle: (step: number) => void
+  onBoost: (level: number) => void
+  muted: boolean
+  onMute: () => void
+  onDrift: () => void
+}) {
+  const drifting = flight.drift > 0
+  return (
+    <div className="pad">
+      <button type="button" onClick={() => onThrottle(1)} aria-label="more throttle">
+        [+]
+      </button>
+      <Hold level={1} flight={flight} onBoost={onBoost}>
+        boost
+      </Hold>
+      <button type="button" onClick={() => onThrottle(-1)} aria-label="less throttle, then reverse">
+        [-]
+      </button>
+      <Hold level={2} flight={flight} onBoost={onBoost}>
+        mega
+      </Hold>
+      <button type="button" onClick={() => onThrottle(0)} aria-label="cut the engine">
+        cut
+      </button>
+      <Hold level={3} flight={flight} onBoost={onBoost}>
+        ultra
+      </Hold>
+      <button type="button" aria-pressed={drifting} onClick={onDrift}>
+        {drifting ? 'sling' : 'drift'}
+      </button>
+      <button type="button" aria-pressed={!muted} onClick={onMute} aria-label="engine sound">
+        {muted ? 'muted' : 'sound'}
+      </button>
+    </div>
+  )
+}
+
+const HUD_CLASS = TOUCH ? 'view hud touch' : 'view hud'
+
+// The flight readout: speed, and what the ship is near
+function Hud({ flight }: { flight: Telemetry }) {
+  if (flight.returning) {
+    return (
+      <p className={HUD_CLASS}>
+        <TypedName text="heading home" loading={false} />
+      </p>
+    )
+  }
+  const reverse = !flight.boost && flight.throttle < 0
+  const steps = Math.abs(flight.throttle)
+  const mega = flight.boost === 2
+  const ultra = flight.boost === 3
+  const bar = flight.boost
+    ? '>'.repeat(THROTTLE_STEPS)
+    : (reverse ? '<' : '#').repeat(steps) + '.'.repeat(THROTTLE_STEPS - steps)
+  const asked = ultra ? ULTRA_SPEED : mega ? MEGA_SPEED : flight.boost ? BOOST_SPEED : (FULL_SPEED * steps) / THROTTLE_STEPS
+  // Slowing to go into reverse, held back by a star close by, or still carrying speed with the engine off
+  const drifting = flight.drift > 0
+  const note = drifting || flight.sling || flight.charge > 0
+    ? ''
+    : flight.braking
+    ? ' · braking'
+    : flight.speed < asked * 0.9
+      ? ' · held'
+      : flight.speed > asked * 1.1 + 1e-6
+        ? ' · coasting'
+        : ''
+  return (
+    <p className={HUD_CLASS}>
+      {drifting ? (
+        // The bar runs down as the drift runs out
+        <>drift    [{'~'.repeat(Math.ceil(flight.drift * THROTTLE_STEPS)).padEnd(THROTTLE_STEPS, '.')}]</>
+      ) : flight.charge > 0 ? (
+        // Power gathering for the ultra mega boost
+        <>charging [{'='.repeat(Math.floor(flight.charge * THROTTLE_STEPS)).padEnd(THROTTLE_STEPS, '.')}]</>
+      ) : flight.sling ? (
+        <>sling    [{'>'.repeat(THROTTLE_STEPS)}]&gt;&gt;&gt;&gt;&gt;&gt;</>
+      ) : (
+        <>
+          {ultra ? 'ultra   ' : mega ? 'mega    ' : flight.boost ? 'boost   ' : reverse ? 'reverse ' : 'throttle'} [{bar}]{ultra ? '>>>>' : mega ? '>>' : ''}
+        </>
+      )}{note}
+      <br />
+      {flight.near ? (
+        <>
+          near {flight.near.name ?? 'an unnamed star'} · {formatDistance(flight.near.distance)}
+        </>
+      ) : (
+        'charting'
+      )}
+      <br />
+      {flight.target ? (
+        <>
+          pointed at {flight.target.name} · {formatDistance(flight.target.distance)}
+        </>
+      ) : (
+        'pointed at open sky'
+      )}
+      <br />
+      {!TOUCH && (
+        <span className="keys">
+          {(drifting
+            ? [
+                ['w a s d', 'spin the ship'],
+                ['mouse', 'look around it'],
+                ['r-click', 'sling out'],
+              ]
+            : [
+                ['w s', 'throttle, reverse'],
+                ['a d', 'roll'],
+                ['shift', 'boost'],
+                ['f', 'mega boost'],
+                ['space', 'hold: ultra boost'],
+                ['r-click', 'drift'],
+                ['x', 'cut engine'],
+                ['m', 'mute'],
+                flight.steering ? ['esc', 'free the mouse'] : ['click', 'steer with mouse'],
+              ]
+          )
+            .map(([key, does]) => `${key.padEnd(8)} ${does}`)
+            .join('\n')}
+        </span>
+      )}
+    </p>
   )
 }
 
@@ -254,7 +516,10 @@ export default function App() {
   const sky = useRef<SkyHandle>(null)
   const [opened] = useState(readHash)
   const [look, setLook] = useState(opened.look)
-  const [away, setAway] = useState(opened.away)
+  // 'returning' is the jump home: still away from Earth, but no longer flying
+  const [mode, setMode] = useState<'earth' | 'flying' | 'returning'>(opened.away ? 'flying' : 'earth')
+  const away = mode !== 'earth'
+  const [flight, setFlight] = useState<Telemetry | null>(null)
   const [progress, setProgress] = useState({ loaded: 0, total: 0 })
   const [error, setError] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
@@ -266,11 +531,11 @@ export default function App() {
   const ra = settled.ra.toFixed(2)
   const dec = settled.dec.toFixed(2)
 
-  useEffect(() => writeHash(settled, away), [settled, away])
+  useEffect(() => writeHash(settled, mode === 'flying'), [settled, mode])
   useEffect(() => {
     const onHash = () => {
       const next = readHash()
-      setAway(next.away)
+      setMode((now) => (next.away ? 'flying' : now === 'earth' ? 'earth' : 'returning'))
       sky.current?.goTo(next.look.ra, next.look.dec)
     }
     window.addEventListener('hashchange', onHash)
@@ -289,9 +554,14 @@ export default function App() {
   // Satellites move, so they are polled: each answer covers the next minute and a half of every path.
   // The last answer stays up while the next is fetched; paths are directions on the sky, good from any view.
   const [satellites, setSatellites] = useState<Satellites | null>(null)
-  const radius = Math.min(MAX_SATELLITE_RADIUS, Math.ceil(fovToCorner(settled.fov, aspect) + SATELLITE_MARGIN))
+  // From Earth, what the view takes in; from the ship, the whole half of the sky above the place it left
+  const radius = away
+    ? MAX_SATELLITE_RADIUS
+    : Math.min(MAX_SATELLITE_RADIUS, Math.ceil(fovToCorner(settled.fov, aspect) + SATELLITE_MARGIN))
+  // In flight they are only drawn close to home, so only asked for there
+  const nearHome = !away || (flight !== null && flight.fromHome < SATELLITES_GONE)
   useEffect(() => {
-    if (away) return
+    if (!nearHome) return
     let cancelled = false
     const poll = () => {
       fetch(`/api/satellites?ra=${ra}&dec=${dec}&radius=${radius}`)
@@ -308,7 +578,7 @@ export default function App() {
       cancelled = true
       clearInterval(timer)
     }
-  }, [ra, dec, radius, away])
+  }, [ra, dec, radius, nearHome])
 
   // The spot beneath the view drifts west, so its name is asked for again every minute
   const [ground, setGround] = useState<{ at: string; place: Place | null } | null>(null)
@@ -336,16 +606,50 @@ export default function App() {
   // A name belongs to the spot it was asked for: while the view moves, or before its answer, the spinner holds
   const groundNow = moving || ground?.at !== spot ? 'loading' : ground.place
 
-  // Leaving Earth: the footer fades out, then the farewell types itself where it was
-  const [farewell, setFarewell] = useState(false)
+  // Leaving Earth: the footer fades out, the farewell types itself where it was, and then
+  // the flight readout takes over
+  const [stage, setStage] = useState<'footer' | 'farewell' | 'hud'>('footer')
   useEffect(() => {
     if (!away) return
-    const timer = setTimeout(() => setFarewell(true), FADE_MS)
+    const first = setTimeout(() => setStage('farewell'), FADE_MS)
+    const second = setTimeout(() => setStage('hud'), FADE_MS + FAREWELL_MS)
     return () => {
-      clearTimeout(timer)
-      setFarewell(false)
+      clearTimeout(first)
+      clearTimeout(second)
+      setStage('footer')
     }
   }, [away])
+
+  // The engine's sound, and whether the visitor has silenced it (remembered between visits)
+  const [muted, setMuted] = useState(() => {
+    try {
+      return window.localStorage.getItem(MUTED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleMute = () =>
+    setMuted((was) => {
+      try {
+        window.localStorage.setItem(MUTED_KEY, was ? '0' : '1')
+      } catch {
+        // private browsing: muted for this visit only
+      }
+      return !was
+    })
+  useEffect(() => {
+    if (!away) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === 'm' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) toggleMute()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [away])
+
+  const leave = () => {
+    setMode('flying')
+    sky.current?.capture() // while this is still a click: a browser only gives the mouse up to one
+  }
 
   const goElsewhere = () => {
     // Anywhere on the sphere, evenly, short of the poles
@@ -359,30 +663,74 @@ export default function App() {
         ref={sky}
         initial={opened.look}
         named={named}
-        satellites={away ? null : satellites}
+        satellites={satellites}
+        flying={mode === 'flying'}
+        muted={muted}
         onLook={setLook}
         onProgress={(loaded, total) => setProgress({ loaded, total })}
         onError={setError}
         onCounts={setCounts}
         onTouched={() => setTouched(true)}
+        onFlight={setFlight}
+        onHome={() => {
+          setMode('earth')
+          setFlight(null)
+        }}
       />
       <h1 className="title">spite</h1>
-      <button type="button" className="elsewhere" onClick={goElsewhere}>
-        go somewhere else
-      </button>
+      {/* In flight the screen is the ship's: a compass home, a readout, and the way back */}
+      {away ? (
+        <>
+          {flight && <Compass flight={flight} />}
+          {flight && !flight.returning && <Speedometer flight={flight} />}
+          <button type="button" className="return" disabled={mode === 'returning'} onClick={() => setMode('returning')}>
+            return to earth
+          </button>
+          {!TOUCH && (
+            <button type="button" className="sound" aria-pressed={!muted} onClick={toggleMute}>
+              sound [{muted ? 'off' : 'on'}]
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <button type="button" className="elsewhere" onClick={goElsewhere}>
+            go somewhere else
+          </button>
+          <button type="button" className="leave" disabled={loadingSky} onClick={leave}>
+            leave earth
+          </button>
+        </>
+      )}
       {error ? (
         <p className="status">Couldn't load the sky: {error}</p>
       ) : loadingSky ? (
         <Progress {...progress} />
       ) : (
-        <p className={touched ? 'status hidden' : 'status'} aria-hidden={touched}>
+        <p className={touched || away ? 'status hidden' : 'status'} aria-hidden={touched || away}>
           drag to look · {TOUCH ? 'pinch' : 'scroll'} to zoom
         </p>
       )}
       <ViewInfo look={look} ground={groundNow} counts={counts} hidden={away} now={now} />
-      {farewell && <Farewell />}
-      <Credits />
-      <Clock now={now} />
+      {away && stage === 'farewell' && <Farewell />}
+      {away && stage === 'hud' && flight && (
+        <Hud flight={flight} />
+      )}
+      {TOUCH && away && flight && !flight.returning && (
+        <>
+          <Stick onStick={(x, y) => sky.current?.stick(x, y)} />
+          <Pad
+            flight={flight}
+            onThrottle={(step) => sky.current?.throttle(step)}
+            onBoost={(level) => sky.current?.boost(level)}
+            muted={muted}
+            onMute={toggleMute}
+            onDrift={() => sky.current?.drift()}
+          />
+        </>
+      )}
+      {!away && <Credits />}
+      {!away && <Clock now={now} />}
     </>
   )
 }

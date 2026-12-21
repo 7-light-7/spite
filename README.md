@@ -9,6 +9,7 @@ My personal site is the real night sky, in 3D: 289,649 Gaia stars at their measu
 - **The brightest stars**, the ones too bright for Gaia's normal observing mode, with diffraction spikes and their names.
 - **Satellites** moving in real time: `=o=` and a name for stations, bright satellites, science and weather craft and GPS, `x` for Starlink, each trailing a wake of dashes.
 - **A footer** that names the place on Earth the view centre is straight above right now, with its coordinates (it slides west 15° an hour), the centre's RA/Dec, how much sky is on screen, and counts of the bright stars and satellites in view.
+- **Flight.** `leave earth` puts you in a low-poly ship among the stars. The mouse steers (Escape frees it; on a phone there is a stick under the left thumb and buttons under the right, and a drag steers too), `W`/`S` step the throttle up and down and into reverse, `Shift` boosts, `F` is the mega boost, holding `Space` gathers and then fires the ultra mega boost, a right click starts a drift (the engine cuts and the ship coasts on the way it was going while `W` `A` `S` `D` turn it any way round and the mouse swings the camera around it) and a second one slingshots out of it the way the nose points, `A`/`D` roll, `X` cuts the engine. The engine has a sound, made in the browser, that follows thrust and speed; `M` or the button in the corner mutes it. The ship has momentum: cut the engine and it coasts. Stars you get close to become faceted solids in their own colour, sized by their real radius relative to one another, and the ship is slowed as it nears one so that you arrive at it. A compass along the top points back to Earth, a speedometer under it gives the ship's speed in light-years a second, and `return to earth` jumps home.
 - **`go somewhere else`**, which turns the view to a random part of the sky.
 - **Light and dark themes** that follow the system. Dark is the night sky; light is Solarized, with faint stars in violet so they survive on paper. The renderer reads the CSS theme every frame, so a theme switch crossfades everything, stars included.
 - **A live UTC clock.**
@@ -31,13 +32,15 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 **The space.** The stars are not painted on a sphere. Each sits at its real position in parsecs from the Sun, from its Gaia parallax (`distance = 1000 / parallax`), and carries its absolute magnitude; how bright it looks is worked out on the GPU from how far the camera is from it. Today the camera stays at the Sun, where that gives exactly the sky seen from Earth. The 9% of stars with no usable parallax are placed on a shell 10,000 parsecs out, where they look right from here and stay put.
 
+**Flight, and what is not to scale.** Distances between stars are real. Star sizes are not: the Sun is drawn 0.0005 parsecs in radius, about 20,000 times too big, because at true size there would be nothing to see. Sizes relative to each other are kept, estimated from each star's brightness and colour, so a supergiant is hundreds of times the Sun. Speeds are a design choice too: boost crosses the catalog (10,000 parsecs) in about an hour, the mega boost in six minutes and the ultra mega boost in one. The Sun is not in Gaia's catalog, so it is added by hand, and for stars Gaia gives no distance or colour (mostly the brightest), Hipparcos's are used.
+
 **The view.** A perspective camera in a [three.js](https://threejs.org/) scene, north up and east to the left, as the sky looks from the ground. All the stars are one WebGL draw call; labels and satellites are text on a 2D canvas laid over it.
 
 ## Where it's going
 
 In rough order:
 
-- Leaving Earth: moving the camera through the stars, which the 3D space above is built for
+- More to do in flight: things to find at the stars, and a deeper catalog so that space far from the Sun is not only giants
 - Fainter stars as you zoom in, served from the full 2-billion-star catalog (`scripts/fetch_dr4_columns.py` is the first step: it downloads the handful of columns needed)
 - Star colour from Gaia's `BP-RP` index, and names on hover; both already reach the page
 - The Sun, Moon and planets, computed with [skyfield](https://rhodesmill.org/skyfield/), and satellites shown only while sunlit, as real passes are
@@ -63,7 +66,10 @@ backend/            FastAPI (Python, .venv at the repo root)
 frontend/           Vite + React + TypeScript, strict mode
   src/App.tsx       page state, polling, footer and other text
   src/Sky.tsx       the three.js scene: star shader, camera, drag and zoom, labels and satellites
-  src/astro.ts      coordinates, field-of-view maths, formatting
+  src/flight.ts     the numbers that set how flying feels (speeds, sizes, distances) and the ship
+  src/engine.ts     the engine's sound, synthesized with Web Audio
+  src/scan.worker.ts  finds the stars near the ship, on a background thread
+  src/astro.ts      coordinates, field-of-view maths, star sizes and colours, formatting
   src/index.css     theme tokens and layout
 ```
 
@@ -81,7 +87,7 @@ frontend/           Vite + React + TypeScript, strict mode
 5.8 MB, streamed in chunks of 4,000 stars so a client can draw the bright ones while the rest arrive. `X-Star-Count` gives the number of stars. It never changes between deploys, so it is served cacheable for a day.
 
 `GET /sky/named`
-: The 278 stars with IAU names, as JSON in the shape below, for labels.
+: The 278 stars with IAU names, as JSON in the shape below, for labels. Each also carries `index`, its position in `GET /sky`.
 
 `GET /stars?ra=A&dec=D&radius=R`
 : Stars within `radius` degrees (≤ 90, default 50) of a point on the sky, as JSON. The page does not use this; it is the readable form of the catalog. 50° is ~47,000 stars.
