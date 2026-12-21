@@ -1,6 +1,8 @@
 services:
   backend:
     build: ./backend
+    volumes:
+      - satellite-cache:/app/cache # fetched orbital elements survive restarts
 
   frontend:
     build: ./frontend
@@ -8,3 +10,6 @@ services:
       - "8080:80"
     depends_on:
       - backend
+
+volumes:
+  satellite-cache:

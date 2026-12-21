@@ -1,35 +1,44 @@
 # spite
 <img width="1917" height="995" alt="image" src="https://github.com/user-attachments/assets/a0fa71a7-58c9-4205-ab1c-24c211db0385" />
-My personal site, is a patch of the real night sky: thousands of Gaia stars, twinkling, at scale.
+My personal site is a patch of the real night sky: tens of thousands of Gaia stars, twinkling, at scale, with the satellites that are crossing it right now.
 
-## The idea
-The backend serves star catalog data for a region of sky; the frontend draws it.
+## What it shows
 
-Stars come from [Gaia DR4](https://www.cosmos.esa.int/web/gaia/release) (December 2026), about 2 billion of them. The site carries its own copy of the brightest 289,649 (everything brighter than G magnitude 9.5, whole sky) as one 5 MB file, pulled once from the [ESA Gaia archive](https://gea.esac.esa.int/archive/). DR4 is a fixed release, so nothing is fetched at runtime and no upstream outage can take the sky down. (The first version read CDS's HiPS catalog tiles of DR3 live; that service went dark in late 2026.)
+- **Stars** from Gaia DR4, drawn as twinkling dots sized and dimmed by magnitude. There is no zoom yet: a bigger window just shows more sky around the same centre.
+- **The brightest stars**, the ones too bright for Gaia's normal observing mode, with diffraction spikes and their names.
+- **Satellites** moving in real time: `=o=` and a name for stations, bright satellites, science and weather craft and GPS, `x` for Starlink, each trailing a wake of dashes.
+- **A footer** that names the place on Earth the view centre is straight above right now, with its coordinates (it slides west 15° an hour), the centre's RA/Dec, how much sky is on screen, and counts of the bright stars and satellites in view.
+- **`go somewhere else`**, which jumps to a random one of 48 regions of sky.
+- **Light and dark themes** that follow the system. Dark is the night sky; light is Solarized, with faint stars in violet so they survive on paper. The canvas reads the CSS theme every frame, so a theme switch crossfades everything, stars included.
+- **A live UTC clock.**
 
-Gaia was built for faint stars, and the brightest ones in the sky saturate it. DR4 is the first release to include them: a separate bright-star table holds 49 of the 51 brightest, measured in a special observing mode added after launch. They are in the catalog here (48 dots; the two components of Acrux share one), drawn with diffraction spikes and their names. That table has positions but no brightness, so their magnitudes are V from the [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/), which also names another 230 stars in the file. Alpha Centauri is not in the table, so it is not in this sky.
+Every piece of text sits on a plate of the background colour, so nothing in the sky can make it unreadable.
 
-Locations are still HEALPix tiles: the sky split into 12 base tiles, each splitting into 4 per level of detail.
+## Where the data comes from
 
-The home page shows one region at a time. The view is a stereographic projection (Stellarium's default) centred on a tile, drawn so that ~42° of sky fits the short edge of the window. Stars are dots sized by magnitude, each with its own slow flicker. There's no zoom: a bigger window just fetches more sky around the same centre, cropped at the screen edges, so what you see is an accurate model of that section of space at that view angle.
+| What | Source | Fetched | Needs the internet at runtime |
+|---|---|---|---|
+| Stars | [Gaia DR4](https://www.cosmos.esa.int/web/gaia/release), from the [ESA Gaia archive](https://gea.esac.esa.int/archive/) | Once, into a file in this repo | No |
+| Star names | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | Once, into a file in this repo | No |
+| Satellite orbits | [CelesTrak](https://celestrak.org/) | Every 6 hours, last good copy kept | Yes |
+| Place names | [Nominatim](https://nominatim.org/) and [Marine Regions](https://www.marineregions.org/) | On first sight of a spot, then kept for good | Yes, less and less |
 
-Done so far:
+**Stars.** DR4 (December 2026) has about 2 billion sources. The site carries the brightest 289,649, everything brighter than G magnitude 9.5 over the whole sky, as one 5 MB file. DR4 is a fixed release, so nothing is fetched at runtime and no outage upstream can take the sky down. The first version of this site read CDS's HiPS tiles of DR3 live; that service went dark in late 2026, which is why the stars are now a file.
 
-- Gaia stars rendered as twinkling dots, sized and dimmed by magnitude
-- The stars too bright for Gaia's normal mode, with spikes and names, and a count of them in the footer
-- `go somewhere else`: jumps to a random one of the 48 level-1 tiles
-- System light/dark theme. Dark is the night sky; light is Solarized, with faint stars in violet so they survive on paper. The canvas reads the CSS theme every frame, so a theme switch crossfades everything, stars included
-- Footer: where on Earth the view centre is straight overhead right now (it moves west 15° an hour), the centre's RA/Dec, and how many degrees of sky are on screen
-- A live UTC clock
+**The bright ones.** Gaia was built for faint stars, and the brightest in the sky saturate it. DR4 is the first release to include them: a separate table holds 49 of the 51 brightest, measured in a special observing mode added after launch. They are here as 48 dots (the two components of Acrux share one). That table has positions but no brightness, so their magnitudes are V from the IAU list, which also names another 230 stars in the file. Alpha Centauri is not in the table, so it is not in this sky.
 
-Ideas, in no particular order:
+**The view.** A stereographic projection (Stellarium's default) centred on one of 48 HEALPix tiles, drawn so that about 42° of sky fits the short edge of the window. What you see is an accurate picture of that part of the sky at that scale.
 
-- Hover a star to see its name (278 stars in the file already carry their IAU name; only the bright-table ones are labelled so far)
-- Constellation name for the view centre: `astropy`'s `SkyCoord.get_constellation()` does it offline and is already installed
-- Star colour from Gaia's `BP-RP` index (in the data file as `bp_rp`, not served yet)
-- Looking around, zoom, and eventually flying: the file has parallaxes (`plx`) for 91% of its stars, which is what a 3D position needs
-- The Sun, Moon and planets, computed with [skyfield](https://rhodesmill.org/skyfield/)
-- A visitor's own sky, from their IP
+## Where it's going
+
+In rough order:
+
+- Zoom, a little at a time, then looking around freely instead of jumping between regions
+- Fainter stars as you zoom in, served from the full 2-billion-star catalog (`scripts/fetch_dr4_columns.py` is the first step: it downloads the handful of columns needed)
+- Star colour from Gaia's `BP-RP` index, and names on hover; both are already in the data file
+- The Sun, Moon and planets, computed with [skyfield](https://rhodesmill.org/skyfield/), and satellites shown only while sunlit, as real passes are
+- Real distances: the file has a parallax for 91% of its stars, which is what moving through them in 3D needs
+- The constellation the view is in, and a visitor's own sky
 
 The bar to clear is the existing sky-chart sites, which are accurate but static. Same accuracy, but alive.
 
@@ -40,6 +49,10 @@ backend/            FastAPI (Python, .venv at the repo root)
   main.py           app factory and lifespan
   routes/           endpoints only; validation lives in the Query params
   services/         stars_service.py: catalog in memory, disc selection, streaming
+                    satellites_service.py: orbital elements from CelesTrak, positions by SGP4
+                    places_service.py: names the spot beneath a view, from two geocoders
+  cache/            satellites.json: the last elements fetched, per group (gitignored)
+                    places.json: every place name looked up so far
   data/             gaia_dr4.csv.gz: ra, dec, mag, plx, bp_rp, hip, name, bright; brightest first
                     IAU-CSN.txt: the IAU star names the build joins in
   scripts/          build_catalog.py: rebuilds the data file from the ESA archive
@@ -73,6 +86,28 @@ Both return:
 
 The response is streamed: one JSON document sent in chunks of 4,000 stars, brightest first, so the server never holds a whole response in memory and a client that reads incrementally gets the bright stars first. A 50° disc is 2.5 MB and takes ~40 ms.
 
+`GET /satellites?pixel=N&radius=R`
+: Satellites passing within `radius` degrees of tile `N`'s centre, as seen from the place on Earth directly beneath it (the one the footer names). A satellite is close, so unlike a star its place in the sky depends on where you stand.
+
+```json
+{
+  "time": 1797829942.69,
+  "step": 2.0,
+  "past": 10,
+  "elements_age": 493,
+  "satellites": [ { "id": 25544, "name": "ISS (ZARYA)", "group": "stations", "range": 431, "path": [ [68.41, -5.11] ] } ]
+}
+```
+
+Each `path` is the satellite's `[ra, dec]` every `step` seconds, from `past` samples before `time` to 90 seconds after it, so the page can animate smoothly and only poll every 30 seconds. `range` is km from the observer.
+
+Orbits come from [CelesTrak](https://celestrak.org/), free and keyless, as orbital elements: six groups, about 11,500 satellites, most of them Starlink. Positions are computed here with SGP4 and agree with skyfield's to 0.0001°. Elements are refetched every 6 hours, per group, and the last good copy is kept in `backend/cache/`: CelesTrak answers 403 to a repeat download of unchanged data, and a prediction only drifts slowly as its elements age. So unlike the stars, this part needs the backend to reach the internet. If it never has, the endpoint answers 503 and the page simply shows no satellites.
+
+`GET /place?pixel=N`
+: The name of the place on Earth that tile `N`'s centre is straight above right now: `{"name": "North Pacific Ocean", "kind": "sea", "lat": 19.47, "lon": -129.0}`. `name` and `kind` are `null` if it could not be named.
+
+Two free, keyless services answer between them: [Nominatim](https://nominatim.org/) (OpenStreetMap) names the land, as town or county, region and country, and [Marine Regions](https://www.marineregions.org/) names the seas and oceans it has nothing for. The spot is snapped to a quarter-degree grid of longitude, which is a minute of the sky's drift, and tile centres sit on only seven latitudes, so there are about 10,000 possible spots in all. Each answer is kept in `backend/cache/places.json` for good, so the services are asked less the longer this runs. Nominatim's policy wants an identifying User-Agent and at most a request a second; set `GEOCODER_USER_AGENT` to the site's name before deploying.
+
 The catalog loads into memory at startup (about a second). To rebuild it, or to go deeper than magnitude 9.5, run `../.venv/bin/python scripts/build_catalog.py [mag_limit]` from `backend/`.
 
 ## Running it
@@ -80,12 +115,20 @@ The catalog loads into memory at startup (about a second). To rebuild it, or to 
 ### Containers
 
 ```sh
-podman compose up --build
+docker compose up --build
 ```
 
-Then open http://localhost:8080. Two containers: the backend (Python, from `backend/requirements.txt`) and the frontend (a Vite build served by nginx, which also proxies `/api/` to the backend and gzips the star JSON). The star catalog is baked into the backend image. `docker compose` works the same way.
+Then open http://localhost:8080. Two containers: the backend (Python, from `backend/requirements.txt`) and the frontend (a Vite build served by nginx, which also proxies `/api/` to the backend and gzips the star JSON). The star catalog is baked into the backend image; fetched satellite elements and place names live in the `satellite-cache` volume.
 
-`podman compose` needs the podman API socket: `systemctl --user start podman.socket` (or `enable --now` to keep it).
+`podman compose` works the same way; it needs the podman API socket: `systemctl --user start podman.socket` (or `enable --now` to keep it).
+
+### Containers with hot reload
+
+```sh
+docker compose -f compose.dev.yaml up
+```
+
+Same address, http://localhost:8080, but the source is mounted into the containers: the frontend runs Vite's dev server, which swaps an edited module into the open page, and the backend runs `uvicorn --reload`, which restarts when a Python file changes. No rebuild, except with `--build` after `backend/requirements.txt` changes. Stop the production stack first, or run this one beside it with `PORT=8090 docker compose -f compose.dev.yaml up`.
 
 ### For development
 
@@ -103,4 +146,4 @@ npm run dev
 
 The Vite dev server proxies `/api/*` to the backend on port 8000 and strips the prefix, so `fetch('/api/stars')` reaches the backend's `/stars`. Backend routes don't need an `/api` prefix.
 
-Star data: ESA/Gaia/DPAC, from the ESA Gaia archive. Star names: IAU Working Group on Star Names (CC BY).
+Star data: ESA/Gaia/DPAC, from the ESA Gaia archive. Star names: IAU Working Group on Star Names (CC BY). Satellite orbits: CelesTrak. Place names: © OpenStreetMap contributors (via Nominatim) and Marine Regions (Flanders Marine Institute).

@@ -9,7 +9,8 @@ export default defineConfig({
     // (e.g. /api/healthz -> http://localhost:8000/healthz)
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        // compose.dev.yaml points this at the backend container
+        target: process.env.API_TARGET ?? 'http://localhost:8000',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
