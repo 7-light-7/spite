@@ -103,7 +103,8 @@ canvas {
 .clock,
 .view,
 .status,
-.credits {
+.credits,
+.fold {
   position: fixed;
   margin: 0;
   font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
@@ -125,7 +126,8 @@ canvas {
 .clock,
 .view,
 .status,
-.credits {
+.credits,
+.fold {
   padding: 0.35rem 0.6rem;
   margin: -0.35rem -0.6rem;
   background: color-mix(in srgb, var(--bg) 85%, transparent);
@@ -251,5 +253,90 @@ canvas {
   }
   .farewell {
     animation: none;
+  }
+}
+
+/* The bottom text's wrapper. On a wide screen it is not a box at all: each piece is fixed in
+   its own corner, and the fold toggle has nothing to do. */
+.foot {
+  display: contents;
+}
+
+.fold {
+  display: none;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+/* A phone held upright. The corners are too close together to hold a box each, so the bottom
+   text becomes one stack: the clock, credits and fold toggle in a row, the view's details
+   below them across the full width. */
+@media (max-width: 640px) {
+  .title,
+  .elsewhere {
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+  .title,
+  .status {
+    left: 1.1rem;
+  }
+  .elsewhere {
+    right: 1.1rem;
+  }
+  .status {
+    top: calc(3.25rem + env(safe-area-inset-top, 0px));
+    font-size: 0.85rem;
+  }
+
+  .foot {
+    position: fixed;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    pointer-events: none; /* the gaps between the boxes still drag the sky */
+  }
+
+  .foot > * {
+    position: static;
+    margin: 0;
+    pointer-events: auto;
+  }
+
+  .clock {
+    margin-right: auto; /* left of the row; credits and the toggle keep to the right */
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+
+  .credits[open] {
+    flex-basis: 100%; /* the opened list takes a row to itself */
+  }
+
+  .fold {
+    display: block;
+  }
+
+  .view {
+    order: 1; /* below the row, whatever the markup order */
+    flex-basis: 100%;
+    box-sizing: border-box;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* No room to keep an invisible box in the stack while it fades */
+  .view.hidden {
+    display: none;
+  }
+
+  /* Folded away: only the toggle is left, in the corner */
+  .foot.folded > :not(.fold) {
+    display: none;
   }
 }
