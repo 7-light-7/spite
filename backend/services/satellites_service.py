@@ -122,11 +122,15 @@ def elements() -> Elements | None:
                     logger.warning("Could not refresh satellite group %s (%s); keeping what there is", group, error)
             if fetched:
                 changed = True
-                CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-                # Write beside then rename, so a crash mid-write never leaves a half file
-                tmp: Path = CACHE_PATH.with_suffix(".tmp")
-                _ = tmp.write_text(json.dumps(_groups, separators=(",", ":")))
-                _ = tmp.replace(CACHE_PATH)
+                try:
+                    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                    # Write beside then rename, so a crash mid-write never leaves a half file
+                    tmp: Path = CACHE_PATH.with_suffix(".tmp")
+                    _ = tmp.write_text(json.dumps(_groups, separators=(",", ":")))
+                    _ = tmp.replace(CACHE_PATH)
+                except OSError as error:
+                    # Still good in memory; only a restart would have to fetch again
+                    logger.warning("Could not save the satellite cache %s (%s)", CACHE_PATH, error)
                 logger.info("Fetched orbital elements for %d of %d stale satellite groups", fetched, len(stale))
         if changed:
             _elements = build()

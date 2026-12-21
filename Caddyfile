@@ -1,0 +1,16 @@
+# HTTPS for the site: Caddy obtains and renews the certificate, redirects http to https,
+# and hands everything to nginx, which serves the page and guards the API.
+
+{$SITE_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy frontend:8080 {
+		flush_interval -1 # the sky is streamed; pass chunks on as they come
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

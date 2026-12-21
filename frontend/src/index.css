@@ -102,7 +102,8 @@ canvas {
 .elsewhere,
 .clock,
 .view,
-.status {
+.status,
+.credits {
   position: fixed;
   margin: 0;
   font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, monospace;
@@ -123,7 +124,8 @@ canvas {
 .elsewhere,
 .clock,
 .view,
-.status {
+.status,
+.credits {
   padding: 0.35rem 0.6rem;
   margin: -0.35rem -0.6rem;
   background: color-mix(in srgb, var(--bg) 85%, transparent);
@@ -171,6 +173,52 @@ canvas {
   left: 1.5rem;
   font-size: 0.85rem;
   line-height: 1.5;
+}
+
+/* Sits above the clock: a word until opened, then the list of sources */
+.credits {
+  right: 1.5rem;
+  bottom: 3.9rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.credits[open] {
+  color: var(--text);
+}
+
+.credits summary {
+  cursor: pointer;
+  list-style: none; /* no disclosure triangle; the brackets do that job */
+  text-align: right;
+  user-select: none;
+}
+
+.credits summary::-webkit-details-marker {
+  display: none;
+}
+
+.credits summary::before {
+  content: '[+] ';
+}
+
+.credits[open] summary::before {
+  content: '[-] ';
+}
+
+.credits summary:hover {
+  color: var(--ink);
+}
+
+.credits ul {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits a {
+  color: var(--text-strong);
 }
 
 /* Things that leave fade out; App.tsx's FADE_MS waits for this */

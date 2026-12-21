@@ -12,6 +12,7 @@ My personal site is the real night sky, in 3D: 289,649 Gaia stars at their measu
 - **`go somewhere else`**, which turns the view to a random part of the sky.
 - **Light and dark themes** that follow the system. Dark is the night sky; light is Solarized, with faint stars in violet so they survive on paper. The renderer reads the CSS theme every frame, so a theme switch crossfades everything, stars included.
 - **A live UTC clock.**
+- **Credits** for every data source, behind `[+] credits` above the clock.
 
 Every piece of text sits on a plate of the background colour, so nothing in the sky can make it unreadable.
 
@@ -129,9 +130,33 @@ The catalog loads into memory at startup (about a second). To rebuild it, or to 
 docker compose up --build
 ```
 
-Then open http://localhost:8080. Two containers: the backend (Python, from `backend/requirements.txt`) and the frontend (a Vite build served by nginx, which also proxies `/api/` to the backend and gzips the star JSON). The star catalog is baked into the backend image; fetched satellite elements and place names live in the `satellite-cache` volume.
+Then open http://localhost:8080. Two containers: the backend (Python, from `backend/requirements.txt`) and the frontend (a Vite build served by nginx, which also proxies `/api/` to the backend and limits how fast any one visitor can ask). The star catalog is baked into the backend image; fetched satellite elements and place names live in the `backend-cache` volume. Both containers run as unprivileged users.
 
 `podman compose` works the same way; it needs the podman API socket: `systemctl --user start podman.socket` (or `enable --now` to keep it).
+
+### On a server
+
+`compose.prod.yaml` is the same two containers with [Caddy](https://caddyserver.com/) in front, which gets and renews an HTTPS certificate by itself. Only Caddy is reachable from outside.
+
+1. Point the domain's `A` record (and `AAAA`, if the server has IPv6) at the server, and the same for `www`.
+2. On the server: allow SSH by key only, open ports 22, 80 and 443 and nothing else, turn on automatic security updates, and install Docker.
+3. Clone this repo, then:
+
+```sh
+SITE_DOMAIN=example.org \
+GEOCODER_USER_AGENT="example.org/1.0 (+https://example.org)" \
+  docker compose -f compose.prod.yaml up -d --build
+```
+
+Both variables are required. `GEOCODER_USER_AGENT` is how the site identifies itself to Nominatim, whose [usage policy](https://operations.osmfoundation.org/policies/nominatim/) asks for that. Put them in a `.env` file beside the compose file to avoid retyping them. To update: `git pull`, then the same command.
+
+What guards it:
+
+- **Rate limits per visitor**, in `frontend/nginx.conf`: 5 requests a second to the API overall, 1 a second for satellites and for place names, 6 a minute for the sky download. Over the limit is a `429`, which the page rides out.
+- **Read-only site**: only `GET` and `HEAD` are accepted, and the backend's `/docs` is off unless `API_DOCS=1`.
+- **Headers**: a content security policy that allows only the site's own files, no framing, no referrer, and HSTS from Caddy.
+- **Containers**: unprivileged users, no Linux capabilities, a read-only filesystem for the backend apart from its cache, and capped logs.
+- **Bounded outbound use**: one geocoder lookup at a time, about one a second, with at most 50,000 remembered place names; satellite elements every 6 hours.
 
 ### Containers with hot reload
 
@@ -139,7 +164,7 @@ Then open http://localhost:8080. Two containers: the backend (Python, from `back
 docker compose -f compose.dev.yaml up
 ```
 
-Same address, http://localhost:8080, but the source is mounted into the containers: the frontend runs Vite's dev server, which swaps an edited module into the open page, and the backend runs `uvicorn --reload`, which restarts when a Python file changes. No rebuild, except with `--build` after `backend/requirements.txt` changes. Stop the production stack first, or run this one beside it with `PORT=8090 docker compose -f compose.dev.yaml up`.
+Same address, http://localhost:8080, but the source is mounted into the containers: the frontend runs Vite's dev server, which swaps an edited module into the open page, and the backend runs `uvicorn --reload`, which restarts when a Python file changes. The backend's interactive docs are at http://localhost:8080/api/docs in this stack. No rebuild, except with `--build` after `backend/requirements.txt` changes. Stop the production stack first, or run this one beside it with `PORT=8090 docker compose -f compose.dev.yaml up`.
 
 ### For development
 
