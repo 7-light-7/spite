@@ -654,6 +654,13 @@ export default function Sky({ ref, ...props }: Props) {
       if (mode !== 'earth') event.preventDefault() // in flight the right button is the drift
     }
     canvas.addEventListener('contextmenu', onMenu)
+    // A phone only lets sound start, or start again, from the end of a touch, and the touch may be
+    // on the stick or a button, not the sky. So any touch lifted anywhere while flying wakes it.
+    const onRelease = () => {
+      if (mode !== 'earth') sound.wake()
+    }
+    window.addEventListener('pointerup', onRelease)
+    window.addEventListener('touchend', onRelease)
     window.addEventListener('keydown', onKey)
     window.addEventListener('keyup', onKey)
 
@@ -1178,6 +1185,8 @@ export default function Sky({ ref, ...props }: Props) {
       window.removeEventListener('resize', resize)
       document.removeEventListener('mousemove', onMouseMove)
       canvas.removeEventListener('contextmenu', onMenu)
+      window.removeEventListener('pointerup', onRelease)
+      window.removeEventListener('touchend', onRelease)
       if (steering()) document.exitPointerLock()
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('keyup', onKey)
