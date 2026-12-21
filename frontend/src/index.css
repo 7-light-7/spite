@@ -414,7 +414,7 @@ canvas {
 
 /* The drift button matches the boosts' height */
 .pad button:not(.hold):not(.minor) {
-  padding: 1.25rem 0;
+  padding: 0.85rem 0 1.42rem; /* its name on the same line as theirs */
 }
 
 .pad button[aria-pressed='true'] {
@@ -422,17 +422,36 @@ canvas {
   border-color: var(--text);
 }
 
-/* The readout (and the farewell before it) sits above the stick and the buttons; on a phone
-   held upright, where the ship needs that room, it goes under the speedometer instead */
-.view.touch {
-  bottom: calc(12rem + env(safe-area-inset-bottom, 0px));
+/* A phone's top row in flight: the compass with the speed on the left, the way home on the
+   right, and the title out of the way */
+.title.gone {
+  display: none;
 }
-@media (orientation: portrait) {
-  .view.touch {
-    top: calc(6.4rem + env(safe-area-inset-top, 0px));
-    bottom: auto;
-    right: auto; /* only as wide as what it says */
-  }
+
+.compass.touch,
+.return.touch {
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  font-size: 0.75rem;
+}
+
+.compass.touch {
+  left: calc(1.1rem + env(safe-area-inset-left, 0px));
+  transform: none;
+  letter-spacing: 0;
+}
+
+.return.touch {
+  right: calc(1.1rem + env(safe-area-inset-right, 0px));
+  letter-spacing: 0.04em;
+}
+
+/* Under it on the right, the readout (and the farewell before it), only as wide as what it says.
+   That leaves the middle and the bottom of the screen to the ship and the controls. */
+.view.touch {
+  top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  right: calc(1.1rem + env(safe-area-inset-right, 0px));
+  bottom: auto;
+  left: auto;
 }
 
 
