@@ -47,7 +47,7 @@ const FAREWELL = 'See you later, space cowboy'
 const MUTED_KEY = 'spite.muted'
 const FAREWELL_MS = 3500 // how long the farewell holds before the flight readout takes its place
 const TOUCH = window.matchMedia('(pointer: coarse)').matches // fingers, not a mouse
-const TAPE_CELLS = TOUCH ? 13 : 21 // width of the compass; the middle cell is dead ahead
+const TAPE_CELLS = TOUCH ? 9 : 21 // width of the compass; the middle cell is dead ahead
 const TAPE_SPAN = 90 // degrees from the middle of the compass to either end
 const BAR_CELLS = 20
 
@@ -208,8 +208,9 @@ function Compass({ flight }: { flight: Telemetry }) {
     cells[middle] = 'E'
   }
   return (
-    <p className="compass" title="Where Earth is from the ship's nose">
-      earth [{cells.join('')}] {vertical} {formatDistance(flight.fromHome)}
+    <p className={TOUCH ? 'compass touch' : 'compass'} title="Where Earth is from the ship's nose">
+      {/* A phone's top row is shared with the way home, so the tape goes without its label there */}
+      {!TOUCH && 'earth '}[{cells.join('')}] {vertical} {formatDistance(flight.fromHome)}
       {/* A phone has no room for the gauge: its speed rides on the compass's row, as a number */}
       {TOUCH && !flight.returning && ` · ${(flight.speed * LIGHT_YEARS).toFixed(flight.speed * LIGHT_YEARS >= 100 ? 0 : 1)} ly/s`}
     </p>
@@ -723,14 +724,15 @@ export default function App() {
           setFlight(null)
         }}
       />
-      <h1 className="title">spite</h1>
+      {/* In flight a phone needs the whole top row */}
+      <h1 className={TOUCH && away ? 'title gone' : 'title'}>spite</h1>
       {/* In flight the screen is the ship's: a compass home, a readout, and the way back */}
       {away ? (
         <>
           {flight && <Compass flight={flight} />}
           {flight && !flight.returning && !TOUCH && <Speedometer flight={flight} />}
-          <button type="button" className="return" disabled={mode === 'returning'} onClick={() => setMode('returning')}>
-            return to earth
+          <button type="button" className={TOUCH ? 'return touch' : 'return'} disabled={mode === 'returning'} onClick={() => setMode('returning')}>
+            {TOUCH ? 'go home' : 'return to earth'}
           </button>
           {!TOUCH && (
             <button type="button" className="sound" aria-pressed={!muted} onClick={toggleMute}>
