@@ -29,6 +29,10 @@ NOMINATIM_INTERVAL: float = 1.1  # seconds between requests
 GRID: float = 0.25  # degrees, of latitude and of longitude
 CACHE_PATH: Path = Path(__file__).resolve().parent.parent / "cache" / "places.json"
 RETRY_AFTER: float = 5 * 60  # seconds before asking again about a spot that failed
+# Anyone can ask about any spot, so what is remembered has a ceiling; past it the oldest go.
+# 50,000 names is a few MB on disk and far more than visitors looking around will reach.
+MAX_PLACES: int = 50_000
+MAX_FAILED: int = 5_000
 
 # Marine Regions returns every region containing the point, of dozens of kinds.
 # These are the kinds with names a person would use, best first.
@@ -125,12 +129,16 @@ def place_under(center: tuple[float, float]) -> PlaceResponse:
                 if name is None:
                     raise ValueError("neither geocoder has a name for it")
                 _places[key] = (name, kind)
+                while len(_places) > MAX_PLACES:
+                    del _places[next(iter(_places))]  # dicts keep insertion order: this is the oldest
                 CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
                 # Write beside then rename, so a crash mid-write never leaves a half file
                 tmp: Path = CACHE_PATH.with_suffix(".tmp")
                 _ = tmp.write_text(json.dumps(_places, ensure_ascii=False, separators=(",", ":")))
                 _ = tmp.replace(CACHE_PATH)
             except (OSError, ValueError) as error:
+                if len(_failed) >= MAX_FAILED:
+                    _failed.clear()
                 _failed[key] = time.time()
                 logger.warning("Could not name the place at %s (%s)", key, error)
 

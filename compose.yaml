@@ -1,15 +1,21 @@
+# The site as it is served: built images, nothing mounted from the source.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:8080. For a server on the internet, use compose.prod.yaml,
+# which puts HTTPS in front of this.
 services:
   backend:
     build: ./backend
     volumes:
-      - satellite-cache:/app/cache # fetched orbital elements survive restarts
+      - backend-cache:/app/cache # orbital elements and place names survive restarts
 
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"
+      - "${PORT:-8080}:8080"
     depends_on:
       - backend
 
 volumes:
-  satellite-cache:
+  backend-cache:

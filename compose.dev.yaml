@@ -12,11 +12,12 @@ services:
   backend:
     build: ./backend
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    user: root # the image's own user cannot write beside the mounted source
     environment:
-      PYTHONDONTWRITEBYTECODE: "1" # no root-owned __pycache__ left in the mounted source
+      API_DOCS: "1" # http://localhost:8080/api/docs
     volumes:
       - ./backend:/app
-      - satellite-cache:/app/cache # kept in a volume, so nothing root-owned lands in backend/cache
+      - backend-cache:/app/cache # kept in a volume, so nothing root-owned lands in backend/cache
 
   frontend:
     image: node:24-alpine
@@ -34,5 +35,5 @@ services:
       - backend
 
 volumes:
-  satellite-cache:
+  backend-cache:
   frontend-modules:

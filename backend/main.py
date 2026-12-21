@@ -1,4 +1,5 @@
 import logging
+import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from logging import Logger
@@ -59,8 +60,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:  # pyright: ignore[rep
 
 def init_app() -> FastAPI:
     """Create the FastAPI application"""
+    # The interactive docs are a development tool; a deployment leaves API_DOCS unset
+    docs: bool = os.environ.get("API_DOCS") == "1"
     app: FastAPI = FastAPI(
-        lifespan=lifespan
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if docs else None,
     )
     app.include_router(router)
     return app

@@ -156,6 +156,33 @@ function Farewell() {
   )
 }
 
+// Who the data belongs to. OpenStreetMap and the IAU ask to be credited where their data is shown.
+const CREDITS: { what: string; who: string; href: string }[] = [
+  { what: 'stars', who: 'ESA/Gaia/DPAC, Gaia DR4', href: 'https://www.cosmos.esa.int/web/gaia/release' },
+  { what: 'star names', who: 'IAU Working Group on Star Names (CC BY)', href: 'https://www.iau.org/public/themes/naming_stars/' },
+  { what: 'satellites', who: 'CelesTrak', href: 'https://celestrak.org/' },
+  { what: 'places', who: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
+  { what: 'seas', who: 'Marine Regions (Flanders Marine Institute)', href: 'https://www.marineregions.org/' },
+]
+
+function Credits() {
+  return (
+    <details className="credits">
+      <summary>credits</summary>
+      <ul>
+        {CREDITS.map((credit) => (
+          <li key={credit.what}>
+            {credit.what}:{' '}
+            <a href={credit.href} target="_blank" rel="noopener noreferrer">
+              {credit.who}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
 // The sky streams in brightest first; this counts it in
 function Progress({ loaded, total }: { loaded: number; total: number }) {
   const cells = total > 0 ? Math.floor((loaded / total) * BAR_CELLS) : 0
@@ -269,11 +296,10 @@ export default function App() {
       fetch(`/api/satellites?ra=${ra}&dec=${dec}&radius=${radius}`)
         .then((res) => (res.ok ? (res.json() as Promise<SatellitesResponse>) : null))
         .then((data) => {
-          if (!cancelled) setSatellites(data && placeSatellites(data))
+          // A refusal (too many requests, no elements yet) leaves the last answer up: its paths run out by themselves
+          if (!cancelled && data) setSatellites(placeSatellites(data))
         })
-        .catch(() => {
-          if (!cancelled) setSatellites(null) // the sky is fine without them
-        })
+        .catch(() => {}) // the sky is fine without them
     }
     poll()
     const timer = setInterval(poll, SATELLITE_POLL_MS)
@@ -354,6 +380,7 @@ export default function App() {
       )}
       <ViewInfo look={look} ground={groundNow} counts={counts} hidden={away} now={now} />
       {farewell && <Farewell />}
+      <Credits />
       <Clock now={now} />
     </>
   )
