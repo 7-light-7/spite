@@ -14,7 +14,7 @@ Live at [spite.coffee](https://spite.coffee).
 - **Satellites** in real time: `=o=` and a name for stations, bright satellites, science, weather and GPS craft, `x` for Starlink.
 - **A footer** naming the place on Earth the view is straight above right now, with the view's RA/Dec, field of view, and counts of bright stars and satellites.
 - **Light and dark themes** that follow the system. Light is Solarized, with faint stars in violet.
-- **`go somewhere else`** for a random part of the sky, a live UTC clock, and `[+] credits` for every data source.
+- **A live UTC clock**, and `[+] credits` for every data source.
 
 <img alt="Zoomed in on Orion from Earth, with star names and a satellite" src="docs/screenshots/earth-zoomed.png" width="49%" /> <img alt="The sky in the light theme" src="docs/screenshots/earth-light.png" width="49%" />
 
