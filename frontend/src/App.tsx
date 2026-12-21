@@ -6,7 +6,6 @@ import {
   LIGHT_YEARS,
   formatPace,
   clamp,
-  deg,
   formatDistance,
   formatLatLon,
   formatRaDec,
@@ -370,7 +369,7 @@ function Pad({
   onMute: () => void
   onDrift: () => void
 }) {
-  const drifting = flight.drift > 0
+  const drifting = flight.drift
   return (
     <div className="pad">
       <button type="button" className="minor" aria-pressed={!muted} {...tap(onMute)} aria-label="engine sound">
@@ -412,7 +411,7 @@ function Hud({ flight }: { flight: Telemetry }) {
     : (reverse ? '<' : '#').repeat(steps) + '.'.repeat(THROTTLE_STEPS - steps)
   const asked = ultra ? ULTRA_SPEED : mega ? MEGA_SPEED : flight.boost ? BOOST_SPEED : (FULL_SPEED * steps) / THROTTLE_STEPS
   // Slowing to go into reverse, held back by a star close by, or still carrying speed with the engine off
-  const drifting = flight.drift > 0
+  const drifting = flight.drift
   const note = drifting || flight.sling || flight.charge > 0
     ? ''
     : flight.braking
@@ -425,8 +424,7 @@ function Hud({ flight }: { flight: Telemetry }) {
   return (
     <p className={HUD_CLASS}>
       {drifting ? (
-        // The bar runs down as the drift runs out
-        <>drift    [{'~'.repeat(Math.ceil(flight.drift * THROTTLE_STEPS)).padEnd(THROTTLE_STEPS, '.')}]</>
+        <>drift    [{'~'.repeat(THROTTLE_STEPS)}]</>
       ) : flight.charge > 0 ? (
         // Power gathering for the ultra mega boost
         <>charging [{'='.repeat(Math.floor(flight.charge * THROTTLE_STEPS)).padEnd(THROTTLE_STEPS, '.')}]</>
@@ -704,11 +702,6 @@ export default function App() {
     sky.current?.capture() // while this is still a click: a browser only gives the mouse up to one
   }
 
-  const goElsewhere = () => {
-    // Anywhere on the sphere, evenly, short of the poles
-    sky.current?.goTo(Math.random() * 360, clamp(deg(Math.asin(2 * Math.random() - 1)), -80, 80))
-  }
-
   const loadingSky = progress.total === 0 || progress.loaded < progress.total
   return (
     <>
@@ -746,14 +739,9 @@ export default function App() {
           )}
         </>
       ) : (
-        <>
-          <button type="button" className="elsewhere" onClick={goElsewhere}>
-            go somewhere else
-          </button>
-          <button type="button" className="leave" disabled={loadingSky} onClick={leave}>
-            leave earth
-          </button>
-        </>
+        <button type="button" className="leave" disabled={loadingSky} onClick={leave}>
+          leave earth
+        </button>
       )}
       {error ? (
         <p className="status">Couldn't load the sky: {error}</p>
