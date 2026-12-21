@@ -258,7 +258,6 @@ export default function App() {
   const [progress, setProgress] = useState({ loaded: 0, total: 0 })
   const [error, setError] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
-  const [folded, setFolded] = useState(false)
   const [counts, setCounts] = useState({ bright: 0, satellites: 0 })
 
   // Nothing is asked of the backend about a view that is still moving
@@ -380,23 +379,10 @@ export default function App() {
           drag to look · {TOUCH ? 'pinch' : 'scroll'} to zoom
         </p>
       )}
-      {/* The text along the bottom. On a wide screen each piece sits in its own corner; on a
-          narrow one they stack, and the toggle folds them away to leave the sky clear. */}
-      <footer className={folded ? 'foot folded' : 'foot'}>
-        <Clock now={now} />
-        <Credits />
-        <button
-          type="button"
-          className="fold"
-          aria-expanded={!folded}
-          aria-label={folded ? 'show the text' : 'hide the text'}
-          onClick={() => setFolded(!folded)}
-        >
-          {folded ? '[+]' : '[-]'}
-        </button>
-        <ViewInfo look={look} ground={groundNow} counts={counts} hidden={away} now={now} />
-        {farewell && <Farewell />}
-      </footer>
+      <ViewInfo look={look} ground={groundNow} counts={counts} hidden={away} now={now} />
+      {farewell && <Farewell />}
+      <Credits />
+      <Clock now={now} />
     </>
   )
 }
