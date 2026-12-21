@@ -28,13 +28,13 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/earth-zoomed.png
      From Earth, dark theme, zoomed in (scroll to roughly 20 degrees of sky) on a recognisable patch such as Orion: named bright stars with their spikes and, if one is passing, a satellite with its wake of dashes.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="Zoomed in on Orion from Earth, with star names and a satellite crossing" src="docs/screenshots/earth-zoomed.png" />
 -->
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/earth-light.png
      From Earth in the light (Solarized) theme, default zoom, footer visible. Shows the violet faint stars.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="The same sky in the light theme" src="docs/screenshots/earth-light.png" />
 -->
 
@@ -44,7 +44,7 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/flight-cruise.png
      Just after leaving Earth, at full throttle or boost: the ship from behind with its engine flames lit, the compass and speedometer at the top, the readout and key list bottom left, a few named stars in view. This is the main flight picture.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="The ship seen from behind in flight, with compass, speedometer and readout" src="docs/screenshots/flight-cruise.png" />
 -->
 
@@ -65,7 +65,7 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/flight-star.png
      Stopped at a big, colourful star, ideally Betelgeuse (orange) or Sirius (blue-white): the faceted body filling a good part of the screen, the ship in front of it, the readout saying "near <name>". Fly at it and let the ship come to rest.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="Stopped beside a giant star drawn as a faceted solid" src="docs/screenshots/flight-star.png" />
 -->
 
@@ -73,7 +73,7 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/flight-drift.png
      Mid-drift (right click while moving fast), camera swung round so the ship is seen from the side or front, mid-screen, with both the "nose" ticks and the "course" ring visible and the readout showing the drift bar.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="Drifting: the ship seen from the side, with nose and course markers" src="docs/screenshots/flight-drift.png" />
 -->
 
@@ -82,13 +82,13 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/flight-boost.png
      Under mega or ultra mega boost (hold F, or hold Space until it fires): long flames, wingtip streaks, the speedometer near the top of its scale and the readout showing the boost.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="The ship under ultra mega boost, flames at full length" src="docs/screenshots/flight-boost.png" />
 -->
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/flight-outside.png
      From far outside the cloud of catalog stars (about 1,000 parsecs out or more), looking back so the whole cloud is in view with the "Sol" label at its heart. A drift lets the camera turn to frame it without changing course. The compass should show the distance home.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="Far from home: the whole catalog as a cloud of stars around Sol" src="docs/screenshots/flight-outside.png" />
 -->
 
@@ -96,7 +96,7 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 <!-- SCREENSHOT NEEDED: docs/screenshots/flight-phone.png
      On a phone, held sideways, in flight: the stick bottom left, the button pad bottom right, the ship between them. A real phone screenshot, not a narrowed desktop window (the touch controls only appear on a touch device). An upright one beside it is welcome as docs/screenshots/flight-phone-upright.png.
-     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+     When the file is in place, delete every line of this block except the <img> line.
 <img alt="Flight on a phone held sideways, with the stick and button pad" src="docs/screenshots/flight-phone.png" />
 -->
 
