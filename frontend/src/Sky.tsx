@@ -11,7 +11,6 @@ import {
   COAST_EASE,
   CREEP,
   DEPART,
-  DRIFT_SECONDS,
   DRIFT_STEER,
   DRIFT_STEER_EASE,
   DRIFT_SPIN_EASE,
@@ -430,7 +429,7 @@ export default function Sky({ ref, ...props }: Props) {
     let stickY = 0
     let yawSpin = 0 // degrees a second the ship is turning left, in a drift
     let pitchSpin = 0 // and nose-up
-    let drift = 0 // seconds of drift left; 0 when the ship is flying normally
+    let drift = 0 // 1 while drifting, 0 when the ship is flying normally; a drift lasts until it is slung out of
     let sling = 0 // seconds of slingshot left
     let slingSpeed = 0
     const toggleDrift = () => {
@@ -439,7 +438,7 @@ export default function Sky({ ref, ...props }: Props) {
         drift = 0
         sling = SLING_SECONDS
       } else if (sling <= 0) {
-        drift = DRIFT_SECONDS
+        drift = 1
         // A boost left locked on by a touch button ends here; one a key is holding down carries on after
         if (!boostHeld && !megaHeld && !ultraHeld) {
           lesser = 0
@@ -716,7 +715,6 @@ export default function Sky({ ref, ...props }: Props) {
       const asked = boost === 3 ? ULTRA_SPEED : boost === 2 ? MEGA_SPEED : boost === 1 ? BOOST_SPEED : (FULL_SPEED * throttle) / THROTTLE_STEPS
       if (drift > 0) {
         // Cut loose: the ship carries on the way it was going, losing way, while it turns freely
-        drift = Math.max(0, drift - dt)
         velocity.multiplyScalar(Math.exp(-dt / COAST_EASE))
       } else if (sling > 0) {
         sling -= dt
@@ -1171,7 +1169,7 @@ export default function Sky({ ref, ...props }: Props) {
             fromHome > 1e-9
               ? { yaw: deg(Math.atan2(scratch.x, -scratch.z)), pitch: deg(Math.atan2(scratch.y, Math.hypot(scratch.x, scratch.z))) }
               : null
-          live.current.onFlight({ returning: mode === 'returning', fromHome, speed, throttle, braking, boost, charge: mode === 'flying' && boost < 3 ? charge / ULTRA_CHARGE : 0, drift: drift / DRIFT_SECONDS, sling: mode === 'flying' && sling > 0, steering: steering(), near, target, home })
+          live.current.onFlight({ returning: mode === 'returning', fromHome, speed, throttle, braking, boost, charge: mode === 'flying' && boost < 3 ? charge / ULTRA_CHARGE : 0, drift: drift > 0, sling: mode === 'flying' && sling > 0, steering: steering(), near, target, home })
         }
       }
       frame = requestAnimationFrame(draw)

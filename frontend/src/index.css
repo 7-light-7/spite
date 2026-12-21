@@ -99,7 +99,6 @@ canvas {
 }
 
 .title,
-.elsewhere,
 .clock,
 .view,
 .status,
@@ -116,8 +115,7 @@ canvas {
   letter-spacing: 0.08em;
 }
 
-.title,
-.elsewhere {
+.title {
   top: 1.25rem;
   user-select: none;
 }
@@ -126,7 +124,6 @@ canvas {
    so a bright star or a passing satellite behind it can't make it unreadable.
    The negative margin cancels the padding, leaving the text where it was. */
 .title,
-.elsewhere,
 .clock,
 .view,
 .status,
@@ -146,21 +143,6 @@ canvas {
   left: 1.5rem;
   color: var(--ink);
   font-weight: inherit;
-}
-
-.elsewhere {
-  right: 1.5rem;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.elsewhere:hover {
-  color: var(--ink);
-}
-
-.elsewhere:disabled {
-  color: var(--text-muted);
-  cursor: wait;
 }
 
 .status {
@@ -276,7 +258,7 @@ canvas {
 }
 
 .leave {
-  top: 3.6rem; /* under "go somewhere else" */
+  top: 1.25rem;
 }
 
 .return {
@@ -455,10 +437,8 @@ canvas {
 
 
 /* A phone held upright has room for less. The details box runs across the bottom; credits
-   take the top right corner from "go somewhere else" (a drag goes anywhere anyway) and the
-   clock goes. */
+   take the top right corner, the way out moves under them, and the clock goes. */
 @media (max-width: 640px) {
-  .elsewhere,
   .clock {
     display: none;
   }

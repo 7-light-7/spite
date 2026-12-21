@@ -37,7 +37,7 @@ export const STANDOFF = 3 // star radii from the centre: as close as the ship ge
 // A right click cuts the engine and frees the ship from its course: it carries on the way it was
 // going, losing way as any coasting ship does, while W A S D turn it any way round and the mouse
 // becomes a camera circling it. A second right click fires it off wherever the nose now points.
-export const DRIFT_SECONDS = 15 // how long a drift lasts before the engine simply picks up again
+// A drift has no time limit: it is also the way to stop and look around.
 export const DRIFT_STEER = 2 // times the mouse's usual turn, for the camera circling the ship
 export const VIEW_RETURN = 0.18 // seconds for the camera to swing back behind the ship afterwards
 // Drifting, the ship's turning has momentum too: W A S D push its spin, and the spin carries on
@@ -87,7 +87,7 @@ export interface Telemetry {
   braking: boolean // slowing down to go into reverse
   boost: number // 0 off, 1 boost, 2 mega boost, 3 ultra mega boost
   charge: number // 0..1 of the way to an ultra mega boost while it gathers; 0 otherwise
-  drift: number // 0..1 of a drift still to run; 0 when not drifting
+  drift: boolean // drifting: it lasts until the pilot slings out of it
   sling: boolean // slingshotting out of a drift
   steering: boolean // the mouse is captured and steers the ship
   near: { name: string | null; distance: number } | null // the closest star, and how far off its surface is
