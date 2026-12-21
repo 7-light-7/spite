@@ -229,10 +229,15 @@ export function createEngineSound() {
     wake() {
       try {
         if (!context) {
+          // An iPhone with its ringer switch off silences a web page's sound unless the page says
+          // it is playing something, as a music or video app would. Newer iPhones let it say so.
+          const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+          if (session) session.type = 'playback'
           context = new AudioContext()
           tune = build(context)
         }
-        if (context.state === 'suspended') void context.resume().catch(() => {})
+        // Not only 'suspended': a phone call or a switch of apps leaves an iPhone's 'interrupted'
+        if (context.state !== 'running') void context.resume().catch(() => {})
       } catch {
         // no sound on this browser; the ship flies without it
       }
@@ -241,7 +246,7 @@ export function createEngineSound() {
       if (!context || !tune) return
       if (state.on) {
         silentSince = 0
-        if (context.state === 'suspended') void context.resume().catch(() => {})
+        if (context.state !== 'running') void context.resume().catch(() => {})
       } else {
         silentSince += dt
         if (silentSince > QUIET_AFTER && context.state === 'running') void context.suspend().catch(() => {})
