@@ -1,6 +1,15 @@
 # spite
 <img width="1917" height="995" alt="image" src="https://github.com/user-attachments/assets/a0fa71a7-58c9-4205-ab1c-24c211db0385" />
-My personal site is the real night sky, in 3D: 289,649 Gaia stars at their measured distances, twinkling, with the satellites that are crossing right now. Drag to look around, scroll to zoom.
+<!-- SCREENSHOT: the image above is the opening view (from Earth, dark theme, footer and credits visible).
+     Retake it if the page has changed; keep it as the first thing in the README. -->
+My personal site is the real night sky, in 3D: 289,649 Gaia stars at their measured distances, twinkling, with the satellites that are crossing right now. Drag to look around, scroll to zoom, or [leave Earth in a ship](#flight) and fly out among them.
+
+Live at [spite.coffee](https://spite.coffee).
+
+<!-- SCREENSHOTS, how to add them: save each as a PNG under docs/screenshots/ with the file name given
+     in its placeholder, at a desktop window about 1920 wide unless the placeholder says otherwise.
+     Each placeholder below is an HTML comment holding a ready <img> line: remove the comment marks
+     around it once the file exists. Placeholders are searchable as "SCREENSHOT NEEDED". -->
 
 ## What it shows
 
@@ -9,13 +18,87 @@ My personal site is the real night sky, in 3D: 289,649 Gaia stars at their measu
 - **The brightest stars**, the ones too bright for Gaia's normal observing mode, with diffraction spikes and their names.
 - **Satellites** moving in real time: `=o=` and a name for stations, bright satellites, science and weather craft and GPS, `x` for Starlink, each trailing a wake of dashes.
 - **A footer** that names the place on Earth the view centre is straight above right now, with its coordinates (it slides west 15° an hour), the centre's RA/Dec, how much sky is on screen, and counts of the bright stars and satellites in view.
-- **Flight.** `leave earth` puts you in a low-poly ship among the stars. The mouse steers (Escape frees it; on a phone there is a stick under the left thumb and buttons under the right, and a drag steers too), `W`/`S` step the throttle up and down and into reverse, `Shift` boosts, `F` is the mega boost, holding `Space` gathers and then fires the ultra mega boost, a right click starts a drift (the engine cuts and the ship coasts on the way it was going while `W` `A` `S` `D` turn it any way round and the mouse swings the camera around it) and a second one slingshots out of it the way the nose points, `A`/`D` roll, `X` cuts the engine. The engine has a sound, made in the browser, that follows thrust and speed; `M` or the button in the corner mutes it. The ship has momentum: cut the engine and it coasts. Stars you get close to become faceted solids in their own colour, sized by their real radius relative to one another, and the ship is slowed as it nears one so that you arrive at it. A compass along the top points back to Earth, a speedometer under it gives the ship's speed in light-years a second, and `return to earth` jumps home.
+- **Flight.** `leave earth` puts you in a low-poly ship among the stars, with momentum, three boosts, a drift and an engine you can hear. See [Flight](#flight) below.
 - **`go somewhere else`**, which turns the view to a random part of the sky.
 - **Light and dark themes** that follow the system. Dark is the night sky; light is Solarized, with faint stars in violet so they survive on paper. The renderer reads the CSS theme every frame, so a theme switch crossfades everything, stars included.
 - **A live UTC clock.**
 - **Credits** for every data source, behind `[+] credits` above the clock.
 
 Every piece of text sits on a plate of the background colour, so nothing in the sky can make it unreadable.
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/earth-zoomed.png
+     From Earth, dark theme, zoomed in (scroll to roughly 20 degrees of sky) on a recognisable patch such as Orion: named bright stars with their spikes and, if one is passing, a satellite with its wake of dashes.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="Zoomed in on Orion from Earth, with star names and a satellite crossing" src="docs/screenshots/earth-zoomed.png" />
+-->
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/earth-light.png
+     From Earth in the light (Solarized) theme, default zoom, footer visible. Shows the violet faint stars.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="The same sky in the light theme" src="docs/screenshots/earth-light.png" />
+-->
+
+## Flight
+
+`leave earth` puts you in a low-poly ship in the same 3D space, and `return to earth` jumps home.
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-cruise.png
+     Just after leaving Earth, at full throttle or boost: the ship from behind with its engine flames lit, the compass and speedometer at the top, the readout and key list bottom left, a few named stars in view. This is the main flight picture.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="The ship seen from behind in flight, with compass, speedometer and readout" src="docs/screenshots/flight-cruise.png" />
+-->
+
+| Control | What it does |
+|---|---|
+| Mouse | Steers. It is captured while flying; `Escape` frees it, a click takes it back |
+| `W` / `S` | Throttle up and down, four steps. Past zero, `S` brakes and then reverses, as fast as forwards |
+| `A` / `D` | Roll |
+| `Shift` | Boost, while held |
+| `F` | Mega boost, while held |
+| `Space` | Hold to gather power, then the ultra mega boost fires |
+| Right click | Drift; right click again to slingshot out |
+| `X` | Cut the engine |
+| `M` | Mute the engine's sound (also the button in the corner) |
+
+- **Momentum.** The engine pulls the ship towards the speed asked for; cut it and the ship coasts on, slowly losing way.
+- **Stars up close.** A star you get near becomes a faceted solid in its own colour, sized by its real radius relative to other stars. The ship is slowed as it nears one, so that you arrive at it, and stops three radii out with the whole star in view.
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-star.png
+     Stopped at a big, colourful star, ideally Betelgeuse (orange) or Sirius (blue-white): the faceted body filling a good part of the screen, the ship in front of it, the readout saying "near <name>". Fly at it and let the ship come to rest.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="Stopped beside a giant star drawn as a faceted solid" src="docs/screenshots/flight-star.png" />
+-->
+
+- **Drift.** A right click cuts the engine and frees the ship from its course. It carries on the way it was going while `W` `A` `S` `D` spin it (the spin has momentum too) and the mouse swings the camera around it. Ticks marked `nose` show where it points and a ring marked `course` where it is still going. A second right click slingshots it out along the nose, faster the more speed it carried in.
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-drift.png
+     Mid-drift (right click while moving fast), camera swung round so the ship is seen from the side or front, mid-screen, with both the "nose" ticks and the "course" ring visible and the readout showing the drift bar.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="Drifting: the ship seen from the side, with nose and course markers" src="docs/screenshots/flight-drift.png" />
+-->
+
+- **Getting around.** A compass along the top points back to Earth and gives the distance home. Under it, a speedometer in light-years a second. The readout names the nearest star and the named star the nose is pointed at.
+- **Sound.** The engine is synthesized in the browser, with no audio files: a rumble that follows thrust, a swell as the ultra mega boost gathers, and a boom when it or a slingshot lets go.
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-boost.png
+     Under mega or ultra mega boost (hold F, or hold Space until it fires): long flames, wingtip streaks, the speedometer near the top of its scale and the readout showing the boost.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="The ship under ultra mega boost, flames at full length" src="docs/screenshots/flight-boost.png" />
+-->
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-outside.png
+     From far outside the cloud of catalog stars (about 1,000 parsecs out or more), looking back so the whole cloud is in view with the "Sol" label at its heart. A drift lets the camera turn to frame it without changing course. The compass should show the distance home.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="Far from home: the whole catalog as a cloud of stars around Sol" src="docs/screenshots/flight-outside.png" />
+-->
+
+- **On a phone.** A steering stick sits under the left thumb and a pad of buttons under the right: throttle, cut, drift, sound, and the three boosts as hold-buttons. A drag on the sky steers too. It works upright; sideways has more room.
+
+<!-- SCREENSHOT NEEDED: docs/screenshots/flight-phone.png
+     On a phone, held sideways, in flight: the stick bottom left, the button pad bottom right, the ship between them. A real phone screenshot, not a narrowed desktop window (the touch controls only appear on a touch device). An upright one beside it is welcome as docs/screenshots/flight-phone-upright.png.
+     When the file is in place, delete this comment and the one closing below, leaving the <img> line.
+<img alt="Flight on a phone held sideways, with the stick and button pad" src="docs/screenshots/flight-phone.png" />
+-->
 
 ## Where the data comes from
 
@@ -30,7 +113,7 @@ Every piece of text sits on a plate of the background colour, so nothing in the 
 
 **The bright ones.** Gaia was built for faint stars, and the brightest in the sky saturate it. DR4 is the first release to include them: a separate table holds 49 of the 51 brightest, measured in a special observing mode added after launch. They are here as 48 dots (the two components of Acrux share one). That table has positions but no brightness, so their magnitudes are V from the IAU list, which also names another 230 stars in the file. Alpha Centauri is not in the table, so it is not in this sky.
 
-**The space.** The stars are not painted on a sphere. Each sits at its real position in parsecs from the Sun, from its Gaia parallax (`distance = 1000 / parallax`), and carries its absolute magnitude; how bright it looks is worked out on the GPU from how far the camera is from it. Today the camera stays at the Sun, where that gives exactly the sky seen from Earth. The 9% of stars with no usable parallax are placed on a shell 10,000 parsecs out, where they look right from here and stay put.
+**The space.** The stars are not painted on a sphere. Each sits at its real position in parsecs from the Sun, from its Gaia parallax (`distance = 1000 / parallax`), and carries its absolute magnitude; how bright it looks is worked out on the GPU from how far the camera is from it. From Earth the camera sits at the Sun, where that gives exactly the sky seen from Earth; in flight it goes wherever the ship does. The 9% of stars with no usable parallax are placed on a shell 10,000 parsecs out, where they look right from here and stay put.
 
 **Flight, and what is not to scale.** Distances between stars are real. Star sizes are not: the Sun is drawn 0.0005 parsecs in radius, about 20,000 times too big, because at true size there would be nothing to see. Sizes relative to each other are kept, estimated from each star's brightness and colour, so a supergiant is hundreds of times the Sun. Speeds are a design choice too: boost crosses the catalog (10,000 parsecs) in about an hour, the mega boost in six minutes and the ultra mega boost in one. The Sun is not in Gaia's catalog, so it is added by hand, and for stars Gaia gives no distance or colour (mostly the brightest), Hipparcos's are used.
 
