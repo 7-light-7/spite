@@ -386,7 +386,7 @@ canvas {
   color: var(--text-strong);
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation; /* quick taps on the throttle must not zoom the page */
+  touch-action: none; /* every finger on the pad is a press, alongside whatever else is held */
 }
 
 .pad button.minor {

@@ -343,6 +343,18 @@ function Hold({ level, flight, onBoost, children }: { level: number; flight: Tel
   )
 }
 
+// A button that answers the moment a finger lands on it, whatever else is being held. A phone only
+// sends a click for a touch made alone, so with a thumb on the stick or on a boost, onClick never
+// comes. The click is still listened for, but only the keyboard's (which has no pointer behind it).
+const tap = (act: () => void) => ({
+  onPointerDown: (event: React.PointerEvent) => {
+    if (event.button === 0) act()
+  },
+  onClick: (event: React.MouseEvent) => {
+    if (event.detail === 0) act()
+  },
+})
+
 // A phone flies on the boosts alone: no throttle to step, just three strengths of push, each for
 // as long as it is held, and the drift. Fewer buttons, so each can be big.
 function Pad({
@@ -361,7 +373,7 @@ function Pad({
   const drifting = flight.drift > 0
   return (
     <div className="pad">
-      <button type="button" className="minor" aria-pressed={!muted} onClick={onMute} aria-label="engine sound">
+      <button type="button" className="minor" aria-pressed={!muted} {...tap(onMute)} aria-label="engine sound">
         {muted ? 'muted' : 'sound'}
       </button>
       <Hold level={1} flight={flight} onBoost={onBoost}>
@@ -373,7 +385,7 @@ function Pad({
       <Hold level={3} flight={flight} onBoost={onBoost}>
         ultra
       </Hold>
-      <button type="button" aria-pressed={drifting} onClick={onDrift}>
+      <button type="button" aria-pressed={drifting} {...tap(onDrift)}>
         {drifting ? 'sling' : 'drift'}
       </button>
     </div>
