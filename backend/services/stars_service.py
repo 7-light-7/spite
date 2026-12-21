@@ -104,7 +104,14 @@ def load_catalog() -> Catalog:
             hip.append(int(row["hip"]) if row["hip"] else 0)
             if row["name"]:
                 extra[index] = f',"name":{json.dumps(row["name"])}' + (',"bright":true' if row["bright"] else "")
-                star: Star = {"ra": ra[-1], "dec": dec[-1], "mag": mag[-1], "hip": hip[-1] or None, "name": row["name"]}
+                star: Star = {
+                    "ra": ra[-1],
+                    "dec": dec[-1],
+                    "mag": mag[-1],
+                    "hip": hip[-1] or None,
+                    "name": row["name"],
+                    "index": index,
+                }
                 if row["bright"]:
                     star["bright"] = True
                 named.append(star)
